@@ -1,0 +1,16 @@
+# repos.yaml: which local checkout a tracker item belongs to.
+# Resolution order: match_labels, then match_projects (glob), then default_for_team.
+# First match wins; with no match and no default, the skill asks.
+
+repos:
+  api:
+    path: ~/src/acme/api
+    match_projects: ["Public API*"]
+    match_labels: [backend, operational]
+    default_for_team: ENG
+  web:
+    path: ~/src/acme/web
+    match_labels: [frontend]
+  ingest:
+    path: ~/src/acme/ingest
+    match_projects: ["Query Engine*"]

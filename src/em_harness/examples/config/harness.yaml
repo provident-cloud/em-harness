@@ -1,0 +1,216 @@
+# harness.yaml: who the team is, where its signals live, and the knobs skills read.
+# Everything here is fictional. Copy to your instance home with `emh init --example`,
+# then replace it with your own team. Only schema_version, manager and team are required;
+# leave a source section out and that source is simply not collected.
+#
+# Credentials are references, never values:
+#   env:VAR                 read an environment variable
+#   cmd:<shell command>     run a command and use its stdout
+#   op://vault/item/field   read from 1Password with the `op` CLI
+#   keychain:service/account  read from the macOS login keychain
+
+schema_version: 1
+
+manager:
+  id: dana
+  display: Dana Example
+  role: Engineering Manager
+  handles:
+    github: dana-example
+    slack: "@dana"
+    tracker: dana@example.com
+    email: dana@example.com
+
+team:
+  name: Acme Platform
+  members:
+    - id: alice
+      display: Alice Anders
+      role: Staff Engineer
+      focus: [query engine, performance]
+      handles:
+        github: alice-a
+        slack: "@alice"
+        tracker: alice@example.com
+        pager: Alice Anders
+        email: alice@example.com
+    - id: bob
+      display: Bob Brown
+      role: Senior Engineer
+      focus: [ingestion pipeline]
+      handles:
+        github: bobbrown
+        slack: "@bob.brown"
+        tracker: bob@example.com
+        pager: Bob Brown
+        email: bob@example.com
+    - id: carol
+      display: Carol Quill
+      role: Engineer
+      focus: [api, auth]
+      handles:
+        github: carolc
+        slack: "@carol"
+        tracker: carol@example.com
+        email: carol@example.com
+        aliases: [cquill]
+    - id: erin
+      display: Erin Vale
+      role: QA Engineer
+      discipline: qa
+      handles:
+        github: erin-qa
+        slack: "@erin"
+        tracker: erin@example.com
+        email: erin@example.com
+    # Former members stay listed so history still resolves to a person.
+    - id: frank
+      display: Frank Lowe
+      role: Engineer
+      active: false
+      left_on: 2026-01-15
+      handles:
+        github: flowe
+        tracker: frank@example.com
+        email: frank@example.com
+
+stakeholders:
+  default_impact: 1
+  tiers:
+    - name: tier_1
+      impact: 5
+      members: [Globex, Initech]
+    - name: tier_2
+      impact: 3
+      members: [Umbrella, Hooli]
+
+sources:
+  tracker:
+    kind: linear
+    credential: env:EMH_LINEAR_TOKEN
+    workspace: acme
+    team_key: ENG
+    lookback_days: 21
+    views:
+      open_projects: https://linear.app/acme/view/open-projects
+  code:
+    kind: github
+    org: acme
+    repos: [api, web, ingest, infra]
+    merged_window_days: 14
+  chat:
+    kind: slack
+    credential: op://vault/item/slack-token
+    workspace_host: example.slack.com
+    window_days: 7
+    channels:
+      - key: team
+        id: CEXAMPLE001
+        scope: internal
+        purpose: day-to-day team channel
+      - key: triage
+        id: CEXAMPLE002
+        scope: cross-team
+        purpose: inbound requests from other teams
+      - key: alerts
+        id: CEXAMPLE003
+        scope: members
+        purpose: bot-posted alerts; a human reply in a thread is the signal
+  paging:
+    kind: pagerduty
+    credential: keychain:em-harness/pagerduty
+    service_ids: [PEXAMPLE1]
+    schedule_ids: [PEXAMPLE2]
+    window_days: 30
+    noise_rules:
+      - match: "synthetic check"
+        reason: scheduled self-test, never actionable
+  observability:
+    kind: datadog
+    site: datadoghq.com
+    api_key: env:DD_API_KEY
+    app_key: env:DD_APP_KEY
+    monitors:
+      query: "team:platform"
+    slos:
+      query: "team:platform"
+    metrics:
+      - key: api_p95_ms
+        query: "p95:http.request.duration{service:api}"
+        group_by: [region]
+        unit: ms
+      - key: api_5xx
+        query: "sum:http.requests{service:api,status_class:5xx}.as_count()"
+        unit: count
+
+# Semantic role -> the label your tracker actually uses.
+labels:
+  needs_info: needs-info
+  auto_close_candidate: auto-close-candidate
+  agent_ready: agent-ready
+  bug: Bug
+  feature: Feature
+  tech_debt: Tech Debt
+  operational: operational
+  frontend: frontend
+  estimation_needed: needs-estimate
+
+commitments:
+  label: committed
+  estimate_buffer_weeks: 1
+  warn_horizon_weeks: 2
+  estimate_to_weeks: {XS: 0.5, S: 1, M: 2, L: 3, XL: 5}
+
+routing:
+  lanes:
+    - name: frontend
+      match_label: frontend
+      action: separate_lane
+      notify: carol
+      escalate_after_days: 7
+      escalate_to: dana
+
+triage:
+  min_title_length: 10
+  min_description_length: 50
+  needs_info_followup_days: 7
+  needs_info_auto_close_days: 14
+  stale_threshold_days: 28
+  auto_close_review_threshold_days: 84
+
+scoring:
+  backlog:
+    weights: {impact: 1.0, urgency: 1.0, alignment: 0.8, effort_divisor: 1.0}
+    decay:
+      - {max_days: 14, multiplier: 1.0}
+      - {max_days: 28, multiplier: 0.9}
+      - {max_days: 56, multiplier: 0.7}
+      - {max_days: 84, multiplier: 0.5}
+  radar:
+    forces:
+      - {key: strategic, weight: 1.0, description: moves a goal or a commitment}
+      - {key: risk, weight: 1.0, description: what breaks if this is ignored}
+      - {key: leverage, weight: 1.0, description: unblocks other people}
+      - {key: decay, weight: 1.0, description: gets worse with time}
+      - {key: surprise, weight: 1.0, description: departs from the baseline}
+    tiers:
+      - {key: act_now, label: Act now, min_score: 10}
+      - {key: strategic, label: Strategic, min_score: 6}
+      - {key: maintain, label: Maintain, min_score: 3}
+      - {key: noted, label: Noted, min_score: 0}
+
+cadence:
+  timezone: America/Chicago
+  rituals:
+    - {key: kickoff, day: mon, time: "10:00", duration_minutes: 60, audience: team}
+    - {key: group_sync, day: wed, time: "14:00", duration_minutes: 30, audience: group}
+    - {key: wrapup, day: fri, time: "15:00", duration_minutes: 45, audience: team}
+  status_updates:
+    view: https://linear.app/acme/view/team-projects
+    due_day: thu
+
+publish:
+  never_publish_scopes: [stealth]
+  targets:
+    - {key: digest, kind: chat, channel_key: team}
+    - {key: blog, kind: file, path: notes/weekly}

@@ -1,0 +1,35 @@
+# groups.yaml: this period's working groups (pods, workstreams, project teams). Short-lived:
+# replace the list each period. Leads and members are roster ids from harness.yaml.
+# A group with `standing: true` is a permanent function; carry it into the next period.
+
+period: "2026-Q1"
+quarter:
+  start: 2026-01-01
+  end: 2026-03-31
+pm_default: Pat Product
+
+groups:
+  - name: Query Engine Migration
+    pm: Pat Product
+    leads: {primary: alice, secondary: bob}
+    members: [alice, bob]
+    okr:
+      project: Query Engine Migration
+      tracker_ref: https://linear.app/acme/project/query-engine-migration
+      north_star: Every report runs on the new engine with matching results
+      definition_of_done: Old engine switched off after two weeks of parity checks
+      status: Execution 40%
+
+  - name: Public API v2
+    leads: {primary: carol}
+    members: [carol]
+    okr:
+      project: Public API v2
+      north_star: Partners integrate without a support ticket
+      definition_of_done: v2 is generally available with docs and a deprecation date for v1
+      status: Planning
+
+  - name: Quality
+    standing: true
+    leads: {primary: erin}
+    members: [erin]

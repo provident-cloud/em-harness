@@ -2,10 +2,15 @@
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
+from importlib import resources
 from pathlib import Path
 
+import yaml
+
+from . import config as configmod
 from . import home as homemod
 from . import leakcheck
 
@@ -35,6 +40,90 @@ def cmd_init(args: argparse.Namespace) -> int:
     print(f"instance home ready at {h.root}")
     for p in created:
         print(f"  created {p}")
+    if args.example:
+        src = resources.files("em_harness") / "examples" / "config"
+        for name in configmod.FILES:
+            dest = h.config / name
+            if dest.exists():
+                print(f"  kept    {dest} (already exists)")
+                continue
+            dest.write_text((src / name).read_text())
+            print(f"  example {dest}")
+    return 0
+
+
+def _load_config(args: argparse.Namespace) -> configmod.Config | None:
+    h = homemod.resolve(args.home)
+    try:
+        return configmod.load(h.config)
+    except configmod.ConfigError as e:
+        for err in e.errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        return None
+
+
+def cmd_config_validate(args: argparse.Namespace) -> int:
+    h = homemod.resolve(args.home)
+    errors, warnings = configmod.validate(h.config)
+    for w in warnings:
+        print(f"warning: {w}", file=sys.stderr)
+    for e in errors:
+        print(f"ERROR: {e}", file=sys.stderr)
+    if errors:
+        print(f"config: {len(errors)} error(s) in {h.config}", file=sys.stderr)
+        return 1
+    print(f"config: ok ({h.config}; {len(warnings)} warning(s))")
+    return 0
+
+
+def _emit(value, as_json: bool) -> None:
+    if as_json:
+        print(json.dumps(value, indent=2, default=str))
+    elif isinstance(value, (dict, list)):
+        print(yaml.safe_dump(value, sort_keys=False).rstrip())
+    elif value is None:
+        print("null")
+    else:
+        print(value)
+
+
+def _table(rows: list[tuple]) -> None:
+    widths = [max(len(str(r[i])) for r in rows) for i in range(len(rows[0]))]
+    for r in rows:
+        print("  ".join(str(c).ljust(w) for c, w in zip(r, widths)).rstrip())
+
+
+def cmd_config_get(args: argparse.Namespace) -> int:
+    cfg = _load_config(args)
+    if cfg is None:
+        return 1
+    try:
+        value = configmod.get(cfg, args.key)
+    except KeyError as e:
+        print(f"ERROR: no config key {e.args[0]!r}", file=sys.stderr)
+        return 1
+    _emit(value, args.json)
+    return 0
+
+
+def cmd_roster(args: argparse.Namespace) -> int:
+    cfg = _load_config(args)
+    if cfg is None:
+        return 1
+    team = cfg.harness.team
+    members = team.members if args.all else team.active_members()
+    if args.json:
+        _emit({"team": team.name,
+               "manager": configmod.to_plain(cfg.harness.manager),
+               "members": configmod.to_plain(members)}, True)
+        return 0
+    mgr = cfg.harness.manager
+    rows = [("id", "display", "role", "discipline", "status", "github"),
+            (mgr.id, mgr.display, mgr.role or "", "manager", "active", mgr.handles.github or "")]
+    for m in members:
+        status = "active" if m.active else f"left {m.left_on}"
+        rows.append((m.id, m.display, m.role or "", m.discipline, status, m.handles.github or ""))
+    _table(rows)
     return 0
 
 
@@ -73,7 +162,22 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--home", help=f"instance home (default: ${homemod.ENV_VAR} or XDG data dir)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("paths", help="show where the instance lives").set_defaults(fn=cmd_paths)
-    sub.add_parser("init", help="create the instance home").set_defaults(fn=cmd_init)
+    ini = sub.add_parser("init", help="create the instance home")
+    ini.add_argument("--example", action="store_true", help="also copy the example config files (never overwrites)")
+    ini.set_defaults(fn=cmd_init)
+
+    cfg = sub.add_parser("config", help="validate or read the instance config")
+    cfg_sub = cfg.add_subparsers(dest="config_cmd", required=True)
+    cfg_sub.add_parser("validate", help="check every config file and report all problems").set_defaults(fn=cmd_config_validate)
+    get = cfg_sub.add_parser("get", help="print one value, e.g. team.members.alice.handles.github")
+    get.add_argument("key")
+    get.add_argument("--json", action="store_true")
+    get.set_defaults(fn=cmd_config_get)
+
+    ros = sub.add_parser("roster", help="list the manager and team members")
+    ros.add_argument("--json", action="store_true")
+    ros.add_argument("--all", action="store_true", help="include former members")
+    ros.set_defaults(fn=cmd_roster)
     lc = sub.add_parser("leak-check", help="refuse instance data or identifying text in the repo")
     mode = lc.add_mutually_exclusive_group()
     mode.add_argument("--staged", action="store_true", help="check the staged diff (pre-commit)")

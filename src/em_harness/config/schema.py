@@ -1,0 +1,685 @@
+"""Typed schema for the instance config files.
+
+Three files live in `<home>/config/`:
+
+    harness.yaml  who the manager and team are, which sources to collect from, and
+                  the knobs the skills read (labels, triage thresholds, scoring,
+                  cadence, publishing rules)
+    groups.yaml   the current period's working groups (pods, workstreams, project teams)
+    repos.yaml    how tracker items map to local checkouts
+
+Each file is a tree of dataclasses. `build()` turns parsed YAML into those
+dataclasses and reports every problem with a precise path, for example
+`team.members[2].handles.github: expected string, got int`.
+
+Only `schema_version`, `manager` and `team` are required in harness.yaml.
+Everything else has a default, and a source section that is absent simply means
+that source is not collected.
+
+Fields that hold credential references carry `metadata={"secret": True}`. They
+hold a reference such as `env:VAR` or `op://vault/item/field`, never the secret.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import re
+import types
+import typing
+from dataclasses import MISSING, dataclass, field, fields, is_dataclass
+from typing import Any, Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+SCHEMA_VERSION = 1
+SECRET = {"secret": True}
+SECRET_SCHEMES = ("env:", "cmd:", "op:", "op://", "keychain:")
+_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]*$")
+_HHMM_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+
+Scope = Literal["internal", "cross-team", "members", "stealth"]
+Weekday = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+class Errors(list):
+    """Accumulates `path: message` strings so one pass reports every problem."""
+
+    def add(self, path: str, msg: str) -> None:
+        self.append(f"{path}: {msg}" if path else msg)
+
+
+def _join(path: str, key: str | int) -> str:
+    if isinstance(key, int):
+        return f"{path}[{key}]"
+    return f"{path}.{key}" if path else key
+
+
+def _check_id(value: str, path: str, errors: Errors) -> None:
+    if not _ID_RE.match(value):
+        errors.add(path, f"'{value}' is not a valid id (lowercase letters, digits, '.', '_', '-')")
+
+
+def _check_secret_ref(value: str | None, path: str, errors: Errors) -> None:
+    if value is not None and not value.startswith(SECRET_SCHEMES):
+        errors.add(path, "expected a credential reference (env:, cmd:, op:, keychain:), not a literal value")
+
+
+def _unique(items: list, attr: str, path: str, errors: Errors) -> None:
+    seen: set = set()
+    for i, it in enumerate(items):
+        v = getattr(it, attr)
+        if v in seen:
+            errors.add(_join(_join(path, i), attr), f"duplicate {attr} '{v}'")
+        seen.add(v)
+
+
+# --------------------------------------------------------------------------- people
+
+
+@dataclass(kw_only=True)
+class Handles:
+    """How this person appears in each tool. Identity resolution uses only these."""
+    github: str | None = None
+    slack: str | None = None      # user id or user name
+    tracker: str | None = None    # tracker user id, name or login
+    pager: str | None = None
+    email: str | None = None
+    aliases: list[str] = field(default_factory=list)
+
+
+@dataclass(kw_only=True)
+class Person:
+    id: str
+    display: str
+    role: str | None = None
+    handles: Handles = field(default_factory=Handles)
+
+    def validate(self, path: str, errors: Errors) -> None:
+        _check_id(self.id, _join(path, "id"), errors)
+
+
+@dataclass(kw_only=True)
+class Member(Person):
+    discipline: str = "engineering"
+    active: bool = True
+    left_on: dt.date | None = None
+    focus: list[str] = field(default_factory=list)
+
+    def validate(self, path: str, errors: Errors) -> None:
+        super().validate(path, errors)
+        if not self.active and self.left_on is None:
+            errors.add(_join(path, "left_on"), "required when active is false")
+
+
+@dataclass(kw_only=True)
+class Team:
+    name: str
+    members: list[Member] = field(default_factory=list)
+
+    def active_members(self) -> list[Member]:
+        return [m for m in self.members if m.active]
+
+
+@dataclass(kw_only=True)
+class StakeholderTier:
+    name: str
+    impact: float
+    members: list[str] = field(default_factory=list)
+
+
+@dataclass(kw_only=True)
+class Stakeholders:
+    tiers: list[StakeholderTier] = field(default_factory=list)
+    default_impact: float = 1.0
+
+    def validate(self, path: str, errors: Errors) -> None:
+        _unique(self.tiers, "name", _join(path, "tiers"), errors)
+
+
+# --------------------------------------------------------------------------- sources
+
+
+@dataclass(kw_only=True)
+class TrackerSource:
+    kind: Literal["linear", "github_issues", "jira"]
+    credential: str | None = field(default=None, metadata=SECRET)
+    team_key: str | None = None        # e.g. ENG; issue keys look like ENG-123
+    team_id: str | None = None
+    workspace: str | None = None
+    base_url: str | None = None        # jira
+    project: str | None = None         # jira project key
+    repos: list[str] = field(default_factory=list)  # github_issues; empty = sources.code.repos
+    lookback_days: int = 21
+    views: dict[str, str] = field(default_factory=dict)
+
+    def validate(self, path: str, errors: Errors) -> None:
+        if self.kind == "linear" and not self.team_key:
+            errors.add(_join(path, "team_key"), "required for kind 'linear'")
+        if self.kind == "jira":
+            for k in ("base_url", "project"):
+                if not getattr(self, k):
+                    errors.add(_join(path, k), "required for kind 'jira'")
+
+
+@dataclass(kw_only=True)
+class CodeSource:
+    kind: Literal["github"]
+    org: str
+    repos: list[str]
+    credential: str | None = field(default=None, metadata=SECRET)  # None = the gh CLI's own login
+    api_url: str | None = None
+    merged_window_days: int = 14
+
+    def validate(self, path: str, errors: Errors) -> None:
+        if not self.repos:
+            errors.add(_join(path, "repos"), "list at least one repository")
+
+
+@dataclass(kw_only=True)
+class ChatChannel:
+    key: str
+    id: str
+    scope: Scope = "internal"
+    purpose: str | None = None
+
+
+@dataclass(kw_only=True)
+class ChatSource:
+    kind: Literal["slack"]
+    credential: str | None = field(default=None, metadata=SECRET)
+    workspace_host: str | None = None
+    window_days: int = 7
+    channels: list[ChatChannel] = field(default_factory=list)
+
+    def validate(self, path: str, errors: Errors) -> None:
+        _unique(self.channels, "key", _join(path, "channels"), errors)
+        _unique(self.channels, "id", _join(path, "channels"), errors)
+
+    def channel(self, key: str) -> ChatChannel | None:
+        return next((c for c in self.channels if c.key == key), None)
+
+
+@dataclass(kw_only=True)
+class NoiseRule:
+    match: str     # case-insensitive regex tested against the page title
+    reason: str
+
+    def validate(self, path: str, errors: Errors) -> None:
+        try:
+            re.compile(self.match)
+        except re.error as e:
+            errors.add(_join(path, "match"), f"invalid regex: {e}")
+
+
+@dataclass(kw_only=True)
+class PagingSource:
+    kind: Literal["pagerduty"]
+    credential: str | None = field(default=None, metadata=SECRET)
+    service_ids: list[str] = field(default_factory=list)
+    schedule_ids: list[str] = field(default_factory=list)
+    escalation_policy_id: str | None = None
+    window_days: int = 30
+    noise_rules: list[NoiseRule] = field(default_factory=list)
+
+
+@dataclass(kw_only=True)
+class QueryScope:
+    query: str
+
+
+@dataclass(kw_only=True)
+class MetricSpec:
+    key: str
+    query: str
+    group_by: list[str] = field(default_factory=list)
+    unit: str | None = None
+
+
+@dataclass(kw_only=True)
+class ObservabilitySource:
+    kind: Literal["datadog"]
+    site: str = "datadoghq.com"
+    api_key: str | None = field(default=None, metadata=SECRET)
+    app_key: str | None = field(default=None, metadata=SECRET)
+    monitors: QueryScope | None = None
+    slos: QueryScope | None = None
+    metrics: list[MetricSpec] = field(default_factory=list)
+    dashboards: dict[str, str] = field(default_factory=dict)
+
+    def validate(self, path: str, errors: Errors) -> None:
+        _unique(self.metrics, "key", _join(path, "metrics"), errors)
+
+
+@dataclass(kw_only=True)
+class Sources:
+    tracker: TrackerSource | None = None
+    code: CodeSource | None = None
+    chat: ChatSource | None = None
+    paging: PagingSource | None = None
+    observability: ObservabilitySource | None = None
+
+    def configured(self) -> dict[str, Any]:
+        return {f.name: getattr(self, f.name) for f in fields(self) if getattr(self, f.name) is not None}
+
+
+# --------------------------------------------------------------------------- policy
+
+
+@dataclass(kw_only=True)
+class Commitments:
+    label: str | None = None
+    legacy_labels: list[str] = field(default_factory=list)
+    estimate_buffer_weeks: float = 1.0
+    warn_horizon_weeks: float = 2.0
+    estimate_to_weeks: dict[str, float] = field(default_factory=dict)
+
+
+@dataclass(kw_only=True)
+class Lane:
+    name: str
+    match_label: str
+    action: Literal["separate_lane", "reroute"] = "separate_lane"
+    notify: str | None = None
+    escalate_after_days: int | None = None
+    escalate_to: str | None = None
+
+
+@dataclass(kw_only=True)
+class Routing:
+    lanes: list[Lane] = field(default_factory=list)
+
+
+@dataclass(kw_only=True)
+class Triage:
+    min_title_length: int = 10
+    min_description_length: int = 50
+    needs_info_followup_days: int = 7
+    needs_info_auto_close_days: int = 14
+    stale_threshold_days: int = 28
+    auto_close_review_threshold_days: int = 84
+
+
+@dataclass(kw_only=True)
+class DecayStep:
+    max_days: int
+    multiplier: float
+
+
+def _default_backlog_weights() -> dict[str, float]:
+    return {"impact": 1.0, "urgency": 1.0, "alignment": 0.8, "effort_divisor": 1.0}
+
+
+@dataclass(kw_only=True)
+class BacklogScoring:
+    weights: dict[str, float] = field(default_factory=_default_backlog_weights)
+    decay: list[DecayStep] = field(default_factory=list)
+
+    def validate(self, path: str, errors: Errors) -> None:
+        days = [s.max_days for s in self.decay]
+        if days != sorted(days):
+            errors.add(_join(path, "decay"), "steps must be in ascending max_days order")
+
+
+@dataclass(kw_only=True)
+class Force:
+    key: str
+    weight: float = 1.0
+    description: str | None = None
+
+
+@dataclass(kw_only=True)
+class PriorityTier:
+    key: str
+    label: str
+    min_score: float
+
+
+def _default_forces() -> list[Force]:
+    return [
+        Force(key="strategic", description="moves a goal or a commitment"),
+        Force(key="risk", description="what breaks if this is ignored"),
+        Force(key="leverage", description="unblocks other people"),
+        Force(key="decay", description="gets worse with time"),
+        Force(key="surprise", description="departs from the baseline"),
+    ]
+
+
+def _default_tiers() -> list[PriorityTier]:
+    return [
+        PriorityTier(key="act_now", label="Act now", min_score=10),
+        PriorityTier(key="strategic", label="Strategic", min_score=6),
+        PriorityTier(key="maintain", label="Maintain", min_score=3),
+        PriorityTier(key="noted", label="Noted", min_score=0),
+    ]
+
+
+@dataclass(kw_only=True)
+class RadarScoring:
+    forces: list[Force] = field(default_factory=_default_forces)
+    tiers: list[PriorityTier] = field(default_factory=_default_tiers)
+
+    def validate(self, path: str, errors: Errors) -> None:
+        _unique(self.forces, "key", _join(path, "forces"), errors)
+        _unique(self.tiers, "key", _join(path, "tiers"), errors)
+        scores = [t.min_score for t in self.tiers]
+        if scores != sorted(scores, reverse=True):
+            errors.add(_join(path, "tiers"), "tiers must be in descending min_score order")
+
+
+@dataclass(kw_only=True)
+class Scoring:
+    backlog: BacklogScoring = field(default_factory=BacklogScoring)
+    radar: RadarScoring = field(default_factory=RadarScoring)
+
+
+@dataclass(kw_only=True)
+class Ritual:
+    key: str
+    day: Weekday
+    time: str
+    duration_minutes: int = 30
+    audience: Literal["team", "group", "manager"] = "team"
+    description: str | None = None
+
+    def validate(self, path: str, errors: Errors) -> None:
+        if not _HHMM_RE.match(self.time):
+            errors.add(_join(path, "time"), f"expected HH:MM (24h), got '{self.time}'")
+
+
+@dataclass(kw_only=True)
+class StatusUpdates:
+    view: str | None = None
+    rollup: str | None = None
+    due_day: Weekday = "thu"
+    also_post: list[str] = field(default_factory=list)
+    never_post: list[str] = field(default_factory=list)
+
+
+@dataclass(kw_only=True)
+class Cadence:
+    timezone: str = "UTC"
+    rituals: list[Ritual] = field(default_factory=list)
+    status_updates: StatusUpdates | None = None
+
+    def validate(self, path: str, errors: Errors) -> None:
+        try:
+            ZoneInfo(self.timezone)
+        except (ZoneInfoNotFoundError, ValueError):
+            errors.add(_join(path, "timezone"), f"unknown time zone '{self.timezone}'")
+        _unique(self.rituals, "key", _join(path, "rituals"), errors)
+
+
+@dataclass(kw_only=True)
+class PublishTarget:
+    key: str
+    kind: Literal["chat", "file", "stdout"]
+    channel_key: str | None = None
+    path: str | None = None
+
+    def validate(self, path: str, errors: Errors) -> None:
+        if self.kind == "chat" and not self.channel_key:
+            errors.add(_join(path, "channel_key"), "required for kind 'chat'")
+        if self.kind == "file" and not self.path:
+            errors.add(_join(path, "path"), "required for kind 'file'")
+
+
+@dataclass(kw_only=True)
+class Publish:
+    never_publish_scopes: list[Scope] = field(default_factory=lambda: ["stealth"])
+    targets: list[PublishTarget] = field(default_factory=list)
+
+
+# --------------------------------------------------------------------------- files
+
+
+@dataclass(kw_only=True)
+class Harness:
+    schema_version: int
+    manager: Person
+    team: Team
+    stakeholders: Stakeholders = field(default_factory=Stakeholders)
+    sources: Sources = field(default_factory=Sources)
+    labels: dict[str, str] = field(default_factory=dict)
+    commitments: Commitments = field(default_factory=Commitments)
+    routing: Routing = field(default_factory=Routing)
+    triage: Triage = field(default_factory=Triage)
+    scoring: Scoring = field(default_factory=Scoring)
+    cadence: Cadence = field(default_factory=Cadence)
+    publish: Publish = field(default_factory=Publish)
+
+    def validate(self, path: str, errors: Errors) -> None:
+        if self.schema_version != SCHEMA_VERSION:
+            errors.add("schema_version", f"unsupported version {self.schema_version} (this engine reads {SCHEMA_VERSION})")
+        seen = {self.manager.id: "manager.id"}
+        for i, m in enumerate(self.team.members):
+            here = f"team.members[{i}].id"
+            if m.id in seen:
+                errors.add(here, f"duplicate id '{m.id}' (also {seen[m.id]})")
+            seen.setdefault(m.id, here)
+        chat = self.sources.chat
+        for i, t in enumerate(self.publish.targets):
+            if t.channel_key and (chat is None or chat.channel(t.channel_key) is None):
+                errors.add(f"publish.targets[{i}].channel_key", f"no chat channel with key '{t.channel_key}'")
+        tr = self.sources.tracker
+        if tr and tr.kind == "github_issues" and not tr.repos and self.sources.code is None:
+            errors.add("sources.tracker.repos", "required for kind 'github_issues' when sources.code is not set")
+
+    def people(self) -> list[Person]:
+        """Manager first, then every member, former members included."""
+        return [self.manager, *self.team.members]
+
+
+@dataclass(kw_only=True)
+class Quarter:
+    start: dt.date
+    end: dt.date
+
+    def validate(self, path: str, errors: Errors) -> None:
+        if self.end <= self.start:
+            errors.add(_join(path, "end"), "must be after start")
+
+
+@dataclass(kw_only=True)
+class GroupLeads:
+    primary: str | None = None
+    secondary: str | None = None
+
+
+@dataclass(kw_only=True)
+class Okr:
+    project: str | None = None
+    tracker_ref: str | None = None
+    north_star: str | None = None
+    definition_of_done: str | None = None
+    status: str | None = None
+
+
+@dataclass(kw_only=True)
+class Group:
+    name: str
+    pm: str | None = None
+    leads: GroupLeads = field(default_factory=GroupLeads)
+    members: list[str] = field(default_factory=list)
+    okr: Okr | None = None
+    standing: bool = False   # a standing function, carried across periods
+
+
+@dataclass(kw_only=True)
+class Groups:
+    period: str | None = None
+    quarter: Quarter | None = None
+    pm_default: str | None = None
+    groups: list[Group] = field(default_factory=list)
+
+    def validate(self, path: str, errors: Errors) -> None:
+        _unique(self.groups, "name", "groups", errors)
+
+
+@dataclass(kw_only=True)
+class RepoEntry:
+    path: str | None = None
+    match_projects: list[str] = field(default_factory=list)
+    match_labels: list[str] = field(default_factory=list)
+    default_for_team: str | None = None
+
+
+@dataclass(kw_only=True)
+class Repos:
+    repos: dict[str, RepoEntry] = field(default_factory=dict)
+
+
+# --------------------------------------------------------------------------- builder
+
+
+def _type_name(tp: Any) -> str:
+    names = {str: "string", int: "integer", float: "number", bool: "boolean",
+             dt.date: "date (YYYY-MM-DD)", list: "list", dict: "mapping"}
+    if tp in names:
+        return names[tp]
+    if is_dataclass(tp):
+        return "mapping"
+    return getattr(tp, "__name__", str(tp))
+
+
+def _got(value: Any) -> str:
+    return {bool: "boolean", int: "integer", float: "number", str: "string", list: "list",
+            dict: "mapping", type(None): "null"}.get(type(value), type(value).__name__)
+
+
+def _coerce(tp: Any, value: Any, path: str, errors: Errors) -> Any:
+    origin = typing.get_origin(tp)
+    args = typing.get_args(tp)
+
+    if origin in (typing.Union, types.UnionType):
+        if value is None and type(None) in args:
+            return None
+        inner = [a for a in args if a is not type(None)]
+        if len(inner) == 1:
+            return _coerce(inner[0], value, path, errors)
+        for a in inner:  # first member type that accepts the value wins
+            trial = Errors()
+            out = _coerce(a, value, path, trial)
+            if not trial:
+                return out
+        errors.add(path, f"expected one of {', '.join(_type_name(a) for a in inner)}, got {_got(value)}")
+        return None
+
+    if origin is Literal:
+        if value not in args:
+            errors.add(path, f"expected one of {', '.join(repr(a) for a in args)}, got {value!r}")
+        return value
+
+    if origin is list:
+        if not isinstance(value, list):
+            errors.add(path, f"expected list, got {_got(value)}")
+            return []
+        return [_coerce(args[0], v, _join(path, i), errors) for i, v in enumerate(value)]
+
+    if origin is dict:
+        if not isinstance(value, dict):
+            errors.add(path, f"expected mapping, got {_got(value)}")
+            return {}
+        out = {}
+        for k, v in value.items():
+            if not isinstance(k, str):
+                errors.add(path, f"keys must be strings, got {_got(k)} {k!r}")
+                continue
+            out[k] = _coerce(args[1], v, _join(path, k), errors)
+        return out
+
+    if is_dataclass(tp):
+        return build(tp, value, path, errors)
+
+    if tp is Any:
+        return value
+    if tp is bool:
+        if not isinstance(value, bool):
+            errors.add(path, f"expected boolean, got {_got(value)}")
+        return value
+    if tp is int:
+        if isinstance(value, bool) or not isinstance(value, int):
+            errors.add(path, f"expected integer, got {_got(value)}")
+        return value
+    if tp is float:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            errors.add(path, f"expected number, got {_got(value)}")
+            return value
+        return float(value)
+    if tp is str:
+        if not isinstance(value, str):
+            errors.add(path, f"expected string, got {_got(value)}")
+        return value
+    if tp is dt.date:
+        if isinstance(value, dt.datetime):
+            return value.date()
+        if isinstance(value, dt.date):
+            return value
+        if isinstance(value, str):
+            try:
+                return dt.date.fromisoformat(value)
+            except ValueError:
+                pass
+        errors.add(path, f"expected date (YYYY-MM-DD), got {value!r}")
+        return None
+    raise TypeError(f"schema type not supported: {tp!r}")  # programming error, not user error
+
+
+def build(cls: type, raw: Any, path: str = "", errors: Errors | None = None) -> Any:
+    """Build dataclass `cls` from parsed YAML, appending problems to `errors`.
+
+    Returns the instance even when there are errors (with best-effort values) so
+    validation can continue into nested sections and report everything at once.
+    """
+    errors = Errors() if errors is None else errors
+    start = len(errors)
+    if raw is None:
+        raw = {}
+    if not isinstance(raw, dict):
+        errors.add(path, f"expected mapping, got {_got(raw)}")
+        raw = {}
+    hints = typing.get_type_hints(cls)
+    known = {f.name for f in fields(cls)}
+    for key in raw:
+        if key not in known:
+            errors.add(_join(path, str(key)), "unknown key")
+    kwargs: dict[str, Any] = {}
+    failed = False
+    for f in fields(cls):
+        here = _join(path, f.name)
+        if f.name not in raw:
+            if f.default is MISSING and f.default_factory is MISSING:
+                errors.add(here, "required")
+                failed = True
+            continue
+        before = len(errors)
+        kwargs[f.name] = _coerce(hints[f.name], raw[f.name], here, errors)
+        if f.metadata.get("secret") and len(errors) == before:
+            _check_secret_ref(kwargs[f.name], here, errors)
+    if failed:
+        return None
+    obj = cls(**kwargs)
+    # Cross-field checks assume a structurally sound object, so they run only when
+    # nothing under this node has failed already.
+    check = getattr(obj, "validate", None)
+    if check is not None and len(errors) == start:
+        check(path, errors)
+    return obj
+
+
+def secret_refs(obj: Any, path: str = "") -> list[tuple[str, str]]:
+    """Every (path, credential reference) set anywhere under `obj`."""
+    out: list[tuple[str, str]] = []
+    if is_dataclass(obj):
+        for f in fields(obj):
+            v = getattr(obj, f.name)
+            here = _join(path, f.name)
+            if f.metadata.get("secret"):
+                if v is not None:
+                    out.append((here, v))
+            else:
+                out += secret_refs(v, here)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            out += secret_refs(v, _join(path, i))
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            out += secret_refs(v, _join(path, k))
+    return out
