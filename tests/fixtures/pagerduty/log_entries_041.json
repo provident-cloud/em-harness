@@ -1,0 +1,9 @@
+{"limit": 100, "offset": 0, "more": false, "log_entries": [
+  {"type": "resolve_log_entry", "created_at": "2026-03-08T03:00:00Z", "agent": {"summary": "Bob Brown"}},
+  {"type": "acknowledge_log_entry", "created_at": "2026-03-08T02:17:00Z", "agent": {"summary": "Bob Brown"}},
+  {"type": "escalate_log_entry", "created_at": "2026-03-08T02:15:00Z", "agent": {"summary": "Default escalation"},
+   "assignees": [{"summary": "Bob Brown"}]},
+  {"type": "notify_log_entry", "created_at": "2026-03-08T02:00:05Z", "user": {"summary": "Alice Anders"}},
+  {"type": "assign_log_entry", "created_at": "2026-03-08T02:00:01Z", "assignees": [{"summary": "Alice Anders"}]},
+  {"type": "trigger_log_entry", "created_at": "2026-03-08T02:00:00Z", "agent": {"summary": "Monitoring"}}
+]}

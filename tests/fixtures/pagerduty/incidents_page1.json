@@ -1,0 +1,11 @@
+{"limit": 100, "offset": 0, "more": true, "incidents": [
+  {"id": "PINC041", "incident_number": 41, "title": "API latency above threshold", "status": "resolved",
+   "urgency": "high", "incident_key": "acme.api.latency/alert", "created_at": "2026-03-08T02:00:00Z",
+   "resolved_at": "2026-03-08T03:00:00Z",
+   "service": {"id": "PEXAMPLE1", "summary": "Acme API"},
+   "assignments": [{"assignee": {"id": "PUSERAA", "summary": "Alice Anders"}}]},
+  {"id": "PINC042", "incident_number": 42, "title": "Synthetic check failed: login flow", "status": "resolved",
+   "urgency": "low", "incident_key": "synthetic/login", "created_at": "2026-03-09T10:00:00Z",
+   "service": {"id": "PEXAMPLE1", "summary": "Acme API"},
+   "assignments": []}
+]}

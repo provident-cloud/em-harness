@@ -1,0 +1,6 @@
+{"limit": 100, "offset": 2, "more": false, "incidents": [
+  {"id": "PINC043", "incident_number": 43, "title": "Disk usage high on worker", "status": "triggered",
+   "urgency": "high", "incident_key": null, "created_at": "2026-03-10T09:00:00Z",
+   "service": {"id": "PEXAMPLE1", "summary": "Acme API"},
+   "assignments": [{"assignee": {"id": "PUSEROR", "summary": "Outside Responder"}}]}
+]}

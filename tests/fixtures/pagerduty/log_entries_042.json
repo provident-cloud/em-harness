@@ -1,0 +1,6 @@
+{"limit": 100, "offset": 0, "more": false, "log_entries": [
+  {"type": "trigger_log_entry", "created_at": "2026-03-09T10:00:00Z"},
+  {"type": "assign_log_entry", "created_at": "2026-03-09T10:00:01Z", "assignees": [{"summary": "Alice Anders"}]},
+  {"type": "acknowledge_log_entry", "created_at": "2026-03-09T10:02:00Z", "agent": {"summary": "Alice Anders"}},
+  {"type": "resolve_log_entry", "created_at": "2026-03-09T10:05:00Z", "agent": {"summary": "Alice Anders"}}
+]}

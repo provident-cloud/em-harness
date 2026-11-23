@@ -9,4 +9,4 @@ __all__ = ["Collector", "CollectorContext", "EmptySnapshot", "Fetched", "RunResu
            "capabilities", "enabled", "register", "select", "unmatched"]
 
 # Importing a collector module registers it.
-from . import github, github_issues, jira, linear  # noqa: E402,F401
+from . import github, github_issues, jira, linear, pagerduty  # noqa: E402,F401

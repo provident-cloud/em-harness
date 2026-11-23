@@ -1,0 +1,4 @@
+{"limit": 100, "offset": 0, "more": false, "log_entries": [
+  {"type": "trigger_log_entry", "created_at": "2026-03-10T09:00:00Z"},
+  {"type": "assign_log_entry", "created_at": "2026-03-10T09:00:01Z", "assignees": [{"summary": "Outside Responder"}]}
+]}

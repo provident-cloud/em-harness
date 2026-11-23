@@ -1,0 +1,14 @@
+{"limit": 100, "offset": 0, "more": false, "oncalls": [
+  {"user": {"id": "PUSERAA", "summary": "Alice Anders"}, "schedule": {"id": "PEXAMPLE2"},
+   "escalation_policy": {"id": "PEXAMPLE3"}, "escalation_level": 1,
+   "start": "2026-03-09T16:00:00Z", "end": "2026-03-16T16:00:00Z"},
+  {"user": {"id": "PUSERAA", "summary": "Alice Anders"}, "schedule": {"id": "PEXAMPLE2"},
+   "escalation_policy": {"id": "PEXAMPLE4"}, "escalation_level": 1,
+   "start": "2026-03-09T16:00:00Z", "end": "2026-03-16T16:00:00Z"},
+  {"user": {"id": "PUSERBB", "summary": "Bob Brown"}, "schedule": {"id": "PEXAMPLE2"},
+   "escalation_policy": {"id": "PEXAMPLE3"}, "escalation_level": 1,
+   "start": "2026-03-16T16:00:00Z", "end": "2026-03-23T16:00:00Z"},
+  {"user": {"id": "PUSEREV", "summary": "Erin Vale"}, "schedule": null,
+   "escalation_policy": {"id": "PEXAMPLE3"}, "escalation_level": 2,
+   "start": "2026-03-09T16:00:00Z", "end": null}
+]}
