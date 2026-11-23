@@ -262,3 +262,41 @@ def test_parse_since(text, ok):
     else:
         with pytest.raises(ValueError):
             cli.parse_since(text)
+
+
+@pytest.fixture
+def split(ctx, fake_registry, monkeypatch):
+    fc = fake_registry
+    monkeypatch.setattr(fc.FakeSplit, "plan", {})
+    monkeypatch.setattr(fc.FakeSplit, "previous", [])
+    registry.register(fc.FakeSplit)
+    [c] = registry.select(ctx, ["fake_split"])
+    return fc.FakeSplit, c
+
+
+def test_partial_leaves_tables_only_failed_units_feed(ctx, split):
+    cls, c = split
+    cls.plan = {"items": [{"source_id": "1", "key": "ENG-1"}], "cycles": [{"source_id": "c7", "number": 7}]}
+    assert c.run().status == "ok"
+    cls.plan = {"items": RuntimeError("down"), "cycles": [{"source_id": "c8", "number": 8}]}
+    assert c.run().status == "partial"
+    assert _q(ctx, "SELECT key FROM work_items") == [("ENG-1",)]  # kept, not refused, not emptied
+    assert _q(ctx, "SELECT number FROM work_cycles") == [(8,)]
+
+
+def test_list_unit_column_scopes_partial_replace(ctx, split):
+    cls, c = split
+    cls.plan = {"api": [{"source_id": "p1", "name": "old api", "team_keys": ["api"]}],
+                "web": [{"source_id": "p2", "name": "old web", "team_keys": ["web"]}]}
+    assert c.run().status == "ok"
+    cls.plan = {"api": [{"source_id": "p1", "name": "new api", "team_keys": ["api"]}], "web": RuntimeError("down")}
+    assert c.run().status == "partial"
+    assert _q(ctx, "SELECT name FROM projects ORDER BY name") == [("new api",), ("old web",)]
+
+
+def test_read_previous_sees_the_store_before_fetch(ctx, split):
+    cls, c = split
+    cls.plan = {"items": [{"source_id": "1", "key": "ENG-1"}]}
+    c.run()
+    c.run(dry_run=True)
+    assert cls.previous == [0, 1]

@@ -23,6 +23,7 @@ be empty and every unit succeeded.
 from __future__ import annotations
 
 import json
+import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -33,6 +34,7 @@ from ..config import Config, secret_refs
 from ..home import Home
 from ..identity import Identity
 from ..storage import db
+from .http import HttpClient
 
 Mode = Literal["snapshot", "append"]
 
@@ -87,6 +89,10 @@ class CollectorContext:
     config: Config
     identity: Identity
     secret: Callable[..., str] = secretsmod.resolve
+    # Test seams: replace the network, the clock and sleeping.
+    transport: Callable | None = None
+    clock: Callable[[], datetime] = db.utcnow
+    sleep: Callable[[float], None] = time.sleep
 
 
 def _cell(value: Any) -> Any:
@@ -106,7 +112,10 @@ class Collector:
     tables: ClassVar[dict[str, Mode]] = {}
     # Snapshot tables whose rows carry the unit in a column. When a run is partial,
     # only the succeeded units' rows are replaced, so a failed unit keeps its
-    # previous rows instead of vanishing.
+    # previous rows instead of vanishing. A name ending in "[]" is a list column
+    # (a row may belong to several units). A table that no successful unit reported
+    # at all (its key absent from every ok Fetched.rows) is left untouched on a
+    # partial run, so collectors whose units feed different tables need no column.
     unit_column: ClassVar[dict[str, str]] = {}
     # Snapshot tables that may legitimately become empty (e.g. no open pages).
     empty_ok: ClassVar[frozenset[str]] = frozenset()
@@ -137,8 +146,27 @@ class Collector:
             raise secretsmod.SecretError(f"sources.{self.section}.{attr} is not configured")
         return self.ctx.secret(ref, label=f"sources.{self.section}.{attr}")
 
-    def member(self, raw: str | None) -> str | None:
-        return self.ctx.identity.resolve(raw, self.kind)
+    def member(self, *raws: str | None) -> str | None:
+        """Roster id for the first of `raws` that resolves (e.g. an email, then a name)."""
+        for raw in raws:
+            hit = self.ctx.identity.resolve(raw, self.kind)
+            if hit:
+                return hit
+        return None
+
+    def now(self) -> datetime:
+        return self.ctx.clock()
+
+    def http(self, base_url: str = "", **opts: Any) -> HttpClient:
+        """An HttpClient wired to the context's transport and sleep (fakes in tests)."""
+        opts.setdefault("transport", self.ctx.transport)
+        opts.setdefault("sleep", self.ctx.sleep)
+        return HttpClient(base_url, **opts)
+
+    def read_previous(self, conn) -> None:
+        """Optional. Called during prepare with an open connection, before any fetch, so
+        a collector can compare against what it stored last time (e.g. to detect a
+        project's target date moving). Must only read."""
 
     # ---- framework
 
@@ -156,6 +184,7 @@ class Collector:
 
         # Phase 2: fetch with no connection held.
         batches: dict[str, list[dict[str, Any]]] = {t: [] for t in self.tables}
+        reported: set[str] = set()  # tables some successful unit spoke for, even with 0 rows
         results: list[UnitResult] = []
         new_cursors: dict[str, str] = {}
         for unit in units:
@@ -167,6 +196,7 @@ class Collector:
                 n = 0
                 for table, rows in got.rows.items():
                     batches[table].extend(rows)
+                    reported.add(table)
                     n += len(rows)
                 results.append(UnitResult(unit, "ok", n))
                 if got.cursor is not None:
@@ -197,6 +227,8 @@ class Collector:
             had_errors = len(ok_units) < len(units)
             for table, mode in self.tables.items():
                 rows = batches[table]
+                if had_errors and table not in reported:
+                    continue  # only failed units feed this table: keep its previous rows
                 if mode == "snapshot":
                     self._replace(conn, table, rows, ok_units, had_errors, force)
                 elif mode == "append":
@@ -234,12 +266,14 @@ class Collector:
             try:
                 if db.schema_version(conn) is None:
                     return {}
+                self.read_previous(conn)
                 return {u: db.get_cursor(conn, self.name, u) for u in units}
             finally:
                 conn.close()
         conn = db.connect(path)
         try:
             db.migrate(conn)
+            self.read_previous(conn)
             return {u: db.get_cursor(conn, self.name, u) for u in units}
         finally:
             conn.close()
@@ -276,8 +310,12 @@ class Collector:
         where, params = "source = ?", [self.name]
         col = self.unit_column.get(table)
         if had_errors and col:
-            where += f" AND {col} IN ({', '.join('?' for _ in ok_units)})"
-            params += ok_units
+            if col.endswith("[]"):  # a list column: rows tagged with any succeeded unit
+                where += f" AND list_has_any({col[:-2]}, ?::VARCHAR[])"
+                params.append(list(ok_units))
+            else:
+                where += f" AND {col} IN ({', '.join('?' for _ in ok_units)})"
+                params += ok_units
         existing = conn.execute(f"SELECT count(*) FROM {table} WHERE {where}", params).fetchone()[0]
         if not rows and existing and not force:
             if had_errors or table not in self.empty_ok:

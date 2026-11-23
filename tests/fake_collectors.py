@@ -59,3 +59,29 @@ class FakeTracker(Collector):
 
     def fetch(self, unit, since, cursor):
         return Fetched({"work_items": list(type(self).rows)})
+
+
+class FakeSplit(Collector):
+    """Units feed different tables: unit `items` -> work_items, unit `cycles` -> work_cycles,
+    unit `projects` -> projects (rows tagged with team keys in a list column)."""
+    name = "fake_split"
+    section = "observability"
+    kind = "datadog"
+    tables = {"work_items": "snapshot", "work_cycles": "snapshot", "projects": "snapshot"}
+    unit_column = {"projects": "team_keys[]"}
+
+    plan: dict = {}
+    previous: list = []
+
+    def units(self):
+        return list(type(self).plan) or ["items"]
+
+    def read_previous(self, conn):
+        type(self).previous.append(conn.execute("SELECT count(*) FROM work_items").fetchone()[0])
+
+    def fetch(self, unit, since, cursor):
+        step = type(self).plan.get(unit)
+        if isinstance(step, BaseException):
+            raise step
+        table = {"items": "work_items", "cycles": "work_cycles"}.get(unit, "projects")
+        return Fetched({table: list(step or [])})
