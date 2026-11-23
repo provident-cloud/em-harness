@@ -1,0 +1,8 @@
+{"data": {"teams": {"nodes": [{"key": "ENG", "cycles": {"nodes": [
+  {"id": "cyc-6", "number": 6, "name": null, "startsAt": "2026-02-16T00:00:00.000Z", "endsAt": "2026-03-02T00:00:00.000Z",
+   "progress": 1.0, "scopeHistory": [4, 5, 5], "completedScopeHistory": [0, 2, 5]},
+  {"id": "cyc-7", "number": 7, "name": "Export polish", "startsAt": "2026-03-02T00:00:00.000Z", "endsAt": "2026-03-16T00:00:00.000Z",
+   "progress": 0.35, "scopeHistory": [6, 7], "completedScopeHistory": [0, 2]},
+  {"id": "cyc-8", "number": 8, "name": null, "startsAt": "2026-03-16T00:00:00.000Z", "endsAt": "2026-03-30T00:00:00.000Z",
+   "progress": 0.0, "scopeHistory": [], "completedScopeHistory": []}
+]}}]}}}

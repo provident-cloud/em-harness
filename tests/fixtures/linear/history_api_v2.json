@@ -1,0 +1,10 @@
+{"data": {"project": {"history": {
+  "pageInfo": {"hasNextPage": false, "endCursor": null},
+  "nodes": [
+    {"createdAt": "2026-02-20T15:00:00.000Z", "entries": [
+      {"type": "targetDate", "from": "2026-03-31", "to": "2026-04-30", "actorId": "user-carol"}]},
+    {"createdAt": "2026-02-01T10:00:00.000Z", "entries": [
+      {"type": "health", "from": null, "to": "onTrack"}]},
+    {"createdAt": "2026-01-15T09:00:00.000Z", "entries": [
+      {"type": "targetDate", "from": null, "to": "2026-03-31", "actorId": "user-carol"}]}
+  ]}}}}

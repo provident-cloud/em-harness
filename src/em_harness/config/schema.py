@@ -149,6 +149,8 @@ class TrackerSource:
     repos: list[str] = field(default_factory=list)  # github_issues; empty = sources.code.repos
     lookback_days: int = 21
     views: dict[str, str] = field(default_factory=dict)
+    # Started states whose name means "waiting for review" (state_category in_review).
+    review_states: list[str] = field(default_factory=lambda: ["In Review", "Code Review", "Review"])
 
     def validate(self, path: str, errors: Errors) -> None:
         if self.kind == "linear" and not self.team_key:

@@ -1,0 +1,8 @@
+{"data": {"project": {"issues": {
+  "pageInfo": {"hasNextPage": false, "endCursor": null},
+  "nodes": [
+    {"state": {"type": "completed"}, "projectMilestone": null},
+    {"state": {"type": "completed"}, "projectMilestone": null},
+    {"state": {"type": "started"}, "projectMilestone": null},
+    {"state": {"type": "backlog"}, "projectMilestone": null}
+  ]}}}}

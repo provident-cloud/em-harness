@@ -76,7 +76,8 @@ CREATE TABLE IF NOT EXISTS work_items (
   completed_at    TIMESTAMPTZ,
   canceled_at     TIMESTAMPTZ,
   url             VARCHAR,
-  ingested_at     TIMESTAMPTZ
+  ingested_at     TIMESTAMPTZ,
+  state_category  VARCHAR      -- triage | backlog | todo | in_progress | in_review | done | canceled
 );
 
 -- Iterations (cycles, sprints). Scope histories are JSON arrays, one point per day.

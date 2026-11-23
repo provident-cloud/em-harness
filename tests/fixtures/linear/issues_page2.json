@@ -1,0 +1,19 @@
+{"data": {"issues": {
+  "pageInfo": {"hasNextPage": false, "endCursor": null},
+  "nodes": [
+    {"id": "iss-0004", "identifier": "ENG-4", "title": "Old exporter cleanup", "priority": 4, "estimate": null,
+     "dueDate": null, "url": "https://linear.app/acme/issue/ENG-4",
+     "createdAt": "2026-01-05T09:00:00.000Z", "updatedAt": "2026-03-04T09:00:00.000Z",
+     "startedAt": null, "completedAt": null, "canceledAt": "2026-03-04T09:00:00.000Z", "slaBreachesAt": null,
+     "state": {"name": "Canceled", "type": "canceled"}, "team": {"key": "ENG"},
+     "assignee": null, "project": null, "cycle": null,
+     "parent": null, "labels": {"nodes": [{"name": "Tech Debt"}]}},
+    {"id": "iss-0005", "identifier": "ENG-5", "title": "Investigate flaky ingest test", "priority": 0, "estimate": null,
+     "dueDate": null, "url": "https://linear.app/acme/issue/ENG-5",
+     "createdAt": "2026-03-08T09:00:00.000Z", "updatedAt": "2026-03-08T09:00:00.000Z",
+     "startedAt": null, "completedAt": null, "canceledAt": null, "slaBreachesAt": "2026-03-15T09:00:00.000Z",
+     "state": {"name": "Backlog", "type": "backlog"}, "team": {"key": "ENG"},
+     "assignee": {"name": "Mallory Stranger", "displayName": "mallory", "email": "mallory@example.org"},
+     "project": null, "cycle": null,
+     "parent": null, "labels": {"nodes": []}}
+  ]}}}
