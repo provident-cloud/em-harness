@@ -1,0 +1,9 @@
+{
+  "UALICEEXAMPLE": {"ok": true, "user": {"id": "UALICEEXAMPLE", "name": "alice", "is_bot": false,
+                    "profile": {"display_name": "alice", "real_name": "Alice Anders"}}},
+  "UBOBEXAMPLE": {"ok": true, "user": {"id": "UBOBEXAMPLE", "name": "bob.brown", "is_bot": false,
+                  "profile": {"display_name": "", "real_name": "Bob Brown"}}},
+  "UCAROLEXAMPLE": {"ok": true, "user": {"id": "UCAROLEXAMPLE", "name": "carol", "is_bot": false,
+                    "profile": {"display_name": "Carol Q", "real_name": "Carol Quill"}}},
+  "UMALLORYEX": {"ok": false, "error": "user_not_found"}
+}

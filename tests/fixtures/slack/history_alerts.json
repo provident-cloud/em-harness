@@ -1,0 +1,4 @@
+{"ok": true, "has_more": false, "messages": [
+  {"type": "message", "subtype": "bot_message", "ts": "1773050400.000900", "bot_id": "BEXAMPLE1", "username": "alertbot",
+   "text": "[Triggered] acme.api.latency above 2s"}
+]}

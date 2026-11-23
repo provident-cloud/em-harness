@@ -1,0 +1,8 @@
+{"ok": true, "has_more": false, "response_metadata": {"next_cursor": ""}, "messages": [
+  {"type": "message", "ts": "1773050400.000200", "user": "UBOBEXAMPLE", "text": "Deploy of the export fix is out."},
+  {"type": "message", "ts": "1773047100.000300", "user": "UALICEEXAMPLE", "thread_ts": "1773046800.000100",
+   "subtype": "thread_broadcast", "text": "Root cause found, see thread."},
+  {"type": "message", "ts": "1773046800.000100", "user": "UALICEEXAMPLE", "thread_ts": "1773046800.000100",
+   "reply_count": 2, "latest_reply": "1773061200.000500", "text": "Report exports are timing out again."},
+  {"type": "message", "subtype": "channel_join", "ts": "1772982000.000100", "user": "UMALLORYEX", "text": "has joined the channel"}
+]}
