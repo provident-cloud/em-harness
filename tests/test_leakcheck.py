@@ -86,6 +86,12 @@ def test_placeholder_workspace_url_allowed():
     assert leakcheck.check_text("f.md", "https://" + "example" + ".slack.com/x and linear.app/" + "acme" + "/issue") == []
 
 
+def test_tracker_api_host_is_not_a_workspace_url():
+    host = "linear" + ".app/"
+    assert leakcheck.check_text("f.py", f'URL = "https://api.{host}graphql"') == []
+    assert leakcheck.check_text("f.md", f"https://{host}" + "corpco" + "/issue")[0].rule == "workspace-url"
+
+
 def test_rule_kinds_plain_cs_re():
     rules = leakcheck.Rules(deny=["Acme", "cs:Bo", r"re:\bZZQ-\d+\b"])
     text = "ACME here\nshe said bob\nBo said\nsee ZZQ-12\nZZQ-x"

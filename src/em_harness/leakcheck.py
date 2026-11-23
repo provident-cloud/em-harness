@@ -40,7 +40,7 @@ PATTERNS: dict[str, re.Pattern[str]] = {
     "home-path": re.compile(r"/(?:Users|home)/(?!alice\b|you\b|me\b|user\b)[a-z][\w.-]*/"),  # leakcheck: allow
     "email": re.compile(r"\b[\w.+-]+@(?!example\.(?:com|org|net)\b|users\.noreply\.github\.com\b)[A-Za-z0-9-]+\.[A-Za-z0-9.-]+\b"),  # leakcheck: allow
     "workspace-url": re.compile(  # leakcheck: allow
-        rf"\b(?:{_EXAMPLE}[\w-]+\.slack\.com|linear\.app/{_EXAMPLE}[\w-]+|{_EXAMPLE}[\w-]+\.atlassian\.net"  # leakcheck: allow
+        rf"\b(?:{_EXAMPLE}[\w-]+\.slack\.com|(?<![\w.-])linear\.app/{_EXAMPLE}[\w-]+|{_EXAMPLE}[\w-]+\.atlassian\.net"  # leakcheck: allow
         r"|docs\.google\.com/\w+/d/[\w-]{20,}|p\.datadoghq\.\w+/sb/)"  # leakcheck: allow
     ),
 }
