@@ -5,6 +5,7 @@ import argparse
 import json
 import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 from importlib import resources
 from pathlib import Path
 
@@ -146,6 +147,101 @@ def cmd_db(args: argparse.Namespace) -> int:
     return 0
 
 
+def parse_since(text: str) -> datetime:
+    """`7d`, `12h`, `30m`, an ISO date or an ISO datetime -> aware UTC datetime."""
+    units = {"d": "days", "h": "hours", "m": "minutes"}
+    if len(text) > 1 and text[-1] in units and text[:-1].isdigit():
+        return datetime.now(timezone.utc) - timedelta(**{units[text[-1]]: int(text[:-1])})
+    value = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    return (value if value.tzinfo else value.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
+
+
+def _collector_context(args: argparse.Namespace):
+    from .collectors import CollectorContext
+    from .identity import Identity
+
+    cfg = _load_config(args)
+    if cfg is None:
+        return None
+    return CollectorContext(home=homemod.resolve(args.home), config=cfg, identity=Identity(cfg.harness))
+
+
+def cmd_collect(args: argparse.Namespace) -> int:
+    from . import secrets
+    from .collectors import registry
+
+    try:
+        since = parse_since(args.since) if args.since else None
+    except ValueError:
+        print(f"ERROR: --since expects 7d, 12h, 30m or an ISO date, got {args.since!r}", file=sys.stderr)
+        return 1
+    ctx = _collector_context(args)
+    if ctx is None:
+        return 1
+    try:
+        chosen = registry.select(ctx, args.sources)
+    except KeyError as e:
+        print(f"ERROR: {e.args[0]}", file=sys.stderr)
+        return 1
+    for section, kind in registry.unmatched(ctx.config):
+        print(f"note: sources.{section} (kind '{kind}') has no installed collector; skipped", file=sys.stderr)
+    if not chosen:
+        print("nothing to collect: no configured source has an installed collector")
+        return 0
+    # Resolve every credential first, so a locked password manager prompts once up
+    # front instead of failing whichever collector happens to run first.
+    refs = [(path, ref) for c in chosen for path, ref in c.credential_refs()]
+    for path, ref in dict(refs).items():
+        try:
+            secrets.resolve(ref, label=path)
+        except secrets.SecretError as e:
+            print(f"ERROR: {e}", file=sys.stderr)
+            return 1
+    statuses = set()
+    for c in chosen:
+        result = c.run(since=since, dry_run=args.dry_run, force=args.force)
+        print(result.summary())
+        statuses.add(result.status)
+    if "error" in statuses:
+        return 1
+    return 2 if "partial" in statuses else 0
+
+
+def cmd_capabilities(args: argparse.Namespace) -> int:
+    from .collectors import registry
+    from .storage import db
+
+    cfg = _load_config(args)
+    if cfg is None:
+        return 1
+    h = homemod.resolve(args.home)
+    caps = registry.capabilities(cfg)
+    counts: dict[str, int] = {}
+    if h.db_path.exists():
+        conn = db.connect(h.db_path, read_only=True)
+        try:
+            if db.schema_version(conn) is not None:
+                for t in caps:
+                    counts[t] = conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
+        finally:
+            conn.close()
+    out = {
+        "tables": {t: {"populated_by": names, "available": bool(names), "rows": counts.get(t)}
+                   for t, names in caps.items()},
+        "unmatched_sources": [{"section": s, "kind": k} for s, k in registry.unmatched(cfg)],
+    }
+    if args.json:
+        _emit(out, True)
+        return 0
+    rows = [("table", "collectors", "rows")]
+    for t, info in out["tables"].items():
+        rows.append((t, ", ".join(info["populated_by"]) or "-", "" if info["rows"] is None else info["rows"]))
+    _table(rows)
+    for u in out["unmatched_sources"]:
+        print(f"note: sources.{u['section']} (kind '{u['kind']}') has no installed collector")
+    return 0
+
+
 def cmd_leak_check(args: argparse.Namespace) -> int:
     h = homemod.resolve(args.home)
     rules = leakcheck.load_rules(h.config)
@@ -202,6 +298,17 @@ def main(argv: list[str] | None = None) -> int:
     dbp.add_argument("db_cmd", choices=["init", "migrate"],
                      help="init creates the store if needed; migrate requires it to exist. Both are idempotent.")
     dbp.set_defaults(fn=cmd_db)
+
+    col = sub.add_parser("collect", help="pull configured sources into the store (exit 2 = partial)")
+    col.add_argument("sources", nargs="*", help="collector names, source sections or kinds (default: all enabled)")
+    col.add_argument("--since", help="ignore cursors and fetch from here: 7d, 12h, 30m or an ISO date")
+    col.add_argument("--dry-run", action="store_true", help="fetch and count, write nothing")
+    col.add_argument("--force", action="store_true", help="allow a snapshot to replace existing rows with none")
+    col.set_defaults(fn=cmd_collect)
+
+    cap = sub.add_parser("capabilities", help="which store tables the configured sources populate")
+    cap.add_argument("--json", action="store_true")
+    cap.set_defaults(fn=cmd_capabilities)
 
     lc = sub.add_parser("leak-check", help="refuse instance data or identifying text in the repo")
     mode = lc.add_mutually_exclusive_group()

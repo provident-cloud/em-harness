@@ -27,6 +27,23 @@ def example_config():
     return config.load(EXAMPLES)
 
 
+@pytest.fixture
+def fake_registry(monkeypatch):
+    """An isolated registry holding only the fake collectors, with fresh scripts."""
+    from em_harness.collectors import registry
+
+    import fake_collectors as fc
+
+    monkeypatch.setattr(registry, "_REGISTRY", {})
+    monkeypatch.setattr(fc.FakeCode, "plan", {})
+    monkeypatch.setattr(fc.FakeCode, "seen", [])
+    monkeypatch.setattr(fc.FakeCode, "on_fetch", None)
+    monkeypatch.setattr(fc.FakeTracker, "rows", [])
+    registry.register(fc.FakeCode)
+    registry.register(fc.FakeTracker)
+    return fc
+
+
 def write_harness(home: Path, raw: dict) -> None:
     (home / "config").mkdir(parents=True, exist_ok=True)
     (home / "config" / "harness.yaml").write_text(yaml.safe_dump(raw, sort_keys=False))
