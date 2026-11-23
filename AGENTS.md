@@ -32,6 +32,17 @@ docs/             architecture and migration plan
 ```
 pip install -e ".[dev]"   # or: uv pip install -e ".[dev]"
 pytest -q
-emh init                  # create the instance home (refuses a location inside any git repo)
+emh init [--example]      # create the instance home (refuses a location inside any git repo)
+emh config validate       # every config problem, with file and key path
+emh config get <key> [--json]   # e.g. team.members.alice.handles.github
+emh roster [--json] [--all]
+emh db init|migrate       # create or upgrade the store (idempotent)
+emh collect [<source>...] [--since 7d] [--dry-run] [--force]   # exit 2 = partial
+emh doctor [--for <skill>] [--json]
+emh capabilities [--json] # which store tables the configured sources populate
 emh leak-check [--staged]
 ```
+
+Config lives in `<home>/config/`: `harness.yaml` (required), `groups.yaml`, `repos.yaml`. Fictional examples are in `src/em_harness/examples/config/`. Credentials in config are references (`env:`, `cmd:`, `op://`, `keychain:`), never values.
+
+Tests never touch the real instance home: use `tmp_path` homes (see `tests/conftest.py`), and fake subprocesses for anything that would resolve a credential.
