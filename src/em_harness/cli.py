@@ -207,6 +207,25 @@ def cmd_collect(args: argparse.Namespace) -> int:
     return 2 if "partial" in statuses else 0
 
 
+def cmd_doctor(args: argparse.Namespace) -> int:
+    from . import doctor
+
+    h = homemod.resolve(args.home)
+    try:
+        checks = doctor.run(h, args.skill)
+    except KeyError as e:
+        print(f"ERROR: {e.args[0]}", file=sys.stderr)
+        return 1
+    if args.json:
+        _emit([vars(c) for c in checks], True)
+    else:
+        _table([("check", "status", "detail")] + [(c.name, c.status, c.detail) for c in checks])
+        fails = sum(c.status == "fail" for c in checks)
+        warns = sum(c.status == "warn" for c in checks)
+        print(f"\ndoctor: {fails} failing, {warns} warning(s)" + (f" for {args.skill}" if args.skill else ""))
+    return doctor.exit_code(checks)
+
+
 def cmd_capabilities(args: argparse.Namespace) -> int:
     from .collectors import registry
     from .storage import db
@@ -305,6 +324,11 @@ def main(argv: list[str] | None = None) -> int:
     col.add_argument("--dry-run", action="store_true", help="fetch and count, write nothing")
     col.add_argument("--force", action="store_true", help="allow a snapshot to replace existing rows with none")
     col.set_defaults(fn=cmd_collect)
+
+    doc = sub.add_parser("doctor", help="check config, credentials, store and collector freshness")
+    doc.add_argument("--for", dest="skill", help="only what this skill needs")
+    doc.add_argument("--json", action="store_true")
+    doc.set_defaults(fn=cmd_doctor)
 
     cap = sub.add_parser("capabilities", help="which store tables the configured sources populate")
     cap.add_argument("--json", action="store_true")
