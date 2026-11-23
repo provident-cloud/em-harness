@@ -1,0 +1,6 @@
+{"metadata": {"page": 1, "page_count": 2, "per_page": 100, "total_count": 4}, "monitors": [
+  {"id": 1003, "name": "Worker heartbeat", "status": "No Data", "type": "service check",
+   "tags": ["team:platform"], "priority": 3},
+  {"id": 1004, "name": "Queue depth", "status": "Warn", "type": "metric alert",
+   "tags": ["team:platform", "service:ingest"], "priority": 4}
+]}

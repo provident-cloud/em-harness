@@ -1,0 +1,6 @@
+{"data": [
+  {"id": "slo-api-avail", "name": "API availability", "tags": ["team:platform", "region:us-east"],
+   "thresholds": [{"timeframe": "7d", "target": 99.9}, {"timeframe": "30d", "target": 99.9}]},
+  {"id": "slo-ingest", "name": "Ingest freshness", "tags": ["team:platform"],
+   "thresholds": [{"timeframe": "30d", "target": 100.0}]}
+]}

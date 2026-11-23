@@ -240,6 +240,7 @@ class PagingSource:
 @dataclass(kw_only=True)
 class QueryScope:
     query: str
+    scope_tag: str | None = None  # slos: the tag whose value fills slos.scope (e.g. region)
 
 
 @dataclass(kw_only=True)

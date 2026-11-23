@@ -1,0 +1,7 @@
+{"metadata": {"page": 0, "page_count": 2, "per_page": 100, "total_count": 4}, "monitors": [
+  {"id": 1001, "name": "API p95 latency high", "status": "Alert", "type": "query alert",
+   "tags": ["team:platform", "service:api"], "priority": 2,
+   "muted_until_ts": 1773158400, "last_triggered_ts": 1773140000},
+  {"id": 1002, "name": "Ingest lag", "status": "OK", "type": "metric alert",
+   "tags": ["team:platform"], "priority": null, "muted_until_ts": null, "last_triggered_ts": null}
+]}

@@ -1,0 +1,4 @@
+{"status": "ok", "series": [
+  {"metric": "http.requests", "scope": "service:api,status_class:5xx", "interval": 3600,
+   "pointlist": [[1773136800000, 4.0], [1773140400000, 0.0]]}
+]}

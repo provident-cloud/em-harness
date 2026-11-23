@@ -1,0 +1,6 @@
+{"status": "ok", "series": [
+  {"metric": "http.request.duration", "scope": "region:us,service:api", "tag_set": ["region:us"], "interval": 300,
+   "pointlist": [[1773143400000, 210.5], [1773143700000, 230.0], [1773144000000, 999.0]]},
+  {"metric": "http.request.duration", "scope": "region:eu,service:api", "tag_set": ["region:eu"], "interval": 300,
+   "pointlist": [[1773143400000, null], [1773143700000, 180.25]]}
+]}

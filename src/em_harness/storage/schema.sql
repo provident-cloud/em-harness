@@ -290,7 +290,8 @@ CREATE TABLE IF NOT EXISTS metric_points (
   ts          TIMESTAMPTZ,
   dims_json   VARCHAR,         -- JSON object of group-by values; '{}' when ungrouped
   value       DOUBLE,
-  ingested_at TIMESTAMPTZ
+  ingested_at TIMESTAMPTZ,
+  unit        VARCHAR          -- observability.metrics[].unit, e.g. ms or count
 );
 
 -- ---------------------------------------------------------------- chat

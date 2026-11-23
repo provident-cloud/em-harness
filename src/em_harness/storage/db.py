@@ -33,6 +33,7 @@ MIGRATIONS: tuple[tuple[str, str, str], ...] = (
     ("code_merged", "first_review_at", "TIMESTAMPTZ"),
     # schema 2: a tracker-neutral workflow category
     ("work_items", "state_category", "VARCHAR"),
+    ("metric_points", "unit", "VARCHAR"),
 )
 
 CANONICAL_TABLES = (
