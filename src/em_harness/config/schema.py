@@ -36,6 +36,7 @@ _ID_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]*$")
 _HHMM_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 Scope = Literal["internal", "cross-team", "members", "stealth"]
+StateCategory = Literal["triage", "backlog", "todo", "in_progress", "in_review", "done", "canceled"]
 Weekday = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
 
@@ -151,8 +152,15 @@ class TrackerSource:
     views: dict[str, str] = field(default_factory=dict)
     # Started states whose name means "waiting for review" (state_category in_review).
     review_states: list[str] = field(default_factory=lambda: ["In Review", "Code Review", "Review"])
+    # Label-driven workflows (github_issues): label -> workflow category of an open item.
+    state_labels: dict[str, StateCategory] = field(default_factory=dict)
+    # Label -> priority 1 urgent .. 4 low, on top of the built-in P0-P3 and "priority: high" forms.
+    priority_labels: dict[str, int] = field(default_factory=dict)
 
     def validate(self, path: str, errors: Errors) -> None:
+        for label, value in self.priority_labels.items():
+            if not 0 <= value <= 4:
+                errors.add(_join(_join(path, "priority_labels"), label), "expected 0 (none) to 4 (low)")
         if self.kind == "linear" and not self.team_key:
             errors.add(_join(path, "team_key"), "required for kind 'linear'")
         if self.kind == "jira":
@@ -463,6 +471,11 @@ class Harness:
         tr = self.sources.tracker
         if tr and tr.kind == "github_issues" and not tr.repos and self.sources.code is None:
             errors.add("sources.tracker.repos", "required for kind 'github_issues' when sources.code is not set")
+        if tr and tr.kind == "github_issues" and self.sources.code is None and not tr.workspace:
+            for i, r in enumerate(tr.repos):
+                if "/" not in r:
+                    errors.add(f"sources.tracker.repos[{i}]",
+                               "write owner/name, or set sources.tracker.workspace (or sources.code.org) to the owner")
 
     def people(self) -> list[Person]:
         """Manager first, then every member, former members included."""

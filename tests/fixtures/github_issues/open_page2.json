@@ -1,0 +1,12 @@
+[
+  {"id": 9005, "node_id": "I_EXAMPLE_5", "number": 5, "title": "Investigate flaky ingest test", "state": "open", "state_reason": null,
+   "html_url": "https://github.com/acme/api/issues/5",
+   "labels": [{"name": "status: backlog"}],
+   "assignee": {"login": "mallory-x"}, "assignees": [{"login": "mallory-x"}],
+   "milestone": null,
+   "created_at": "2026-03-08T09:00:00Z", "updated_at": "2026-03-08T09:00:00Z", "closed_at": null},
+  {"id": 9006, "node_id": "PR_EXAMPLE_6", "number": 6, "title": "A pull request the issues API also lists", "state": "open",
+   "html_url": "https://github.com/acme/api/pull/6", "labels": [], "assignee": null, "assignees": [],
+   "milestone": null, "pull_request": {"url": "https://api.github.com/repos/acme/api/pulls/6"},
+   "created_at": "2026-03-08T09:00:00Z", "updated_at": "2026-03-08T09:00:00Z", "closed_at": null}
+]

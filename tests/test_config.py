@@ -169,3 +169,16 @@ def test_cli_roster(example_home, capsys):
     assert cli.main(["--home", str(example_home), "roster", "--all"]) == 0
     text = capsys.readouterr().out
     assert "frank" in text and "left 2026-01-15" in text
+
+
+def test_github_issues_tracker_rules(tmp_path, example_raw):
+    example_raw["sources"]["tracker"] = {"kind": "github_issues", "repos": ["api"], "priority_labels": {"sev1": 9}}
+    del example_raw["sources"]["code"]
+    errs = _errors(tmp_path, example_raw)
+    assert "harness.yaml: sources.tracker.priority_labels.sev1: expected 0 (none) to 4 (low)" in errs
+    example_raw["sources"]["tracker"]["priority_labels"] = {"sev1": 1}
+    errs = _errors(tmp_path, example_raw)
+    assert any(e.startswith("harness.yaml: sources.tracker.repos[0]: write owner/name") for e in errs)
+    example_raw["sources"]["tracker"] = {"kind": "github_issues", "repos": ["acme/api"],
+                                         "state_labels": {"wip": "in_progress"}}
+    assert _errors(tmp_path, example_raw) == []

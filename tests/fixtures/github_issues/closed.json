@@ -1,0 +1,14 @@
+[
+  {"id": 9003, "node_id": "I_EXAMPLE_3", "number": 3, "title": "Fix timezone in digest", "state": "closed", "state_reason": "completed",
+   "html_url": "https://github.com/acme/api/issues/3",
+   "labels": [{"name": "Bug"}, {"name": "priority: medium"}],
+   "assignee": {"login": "carolc"}, "assignees": [{"login": "carolc"}],
+   "milestone": null,
+   "created_at": "2026-02-18T09:00:00Z", "updated_at": "2026-03-05T14:00:00Z", "closed_at": "2026-03-05T14:00:00Z"},
+  {"id": 9004, "node_id": "I_EXAMPLE_4", "number": 4, "title": "Old exporter cleanup", "state": "closed", "state_reason": "not_planned",
+   "html_url": "https://github.com/acme/api/issues/4",
+   "labels": [{"name": "Tech Debt"}, {"name": "priority: low"}],
+   "assignee": null, "assignees": [],
+   "milestone": null,
+   "created_at": "2026-01-05T09:00:00Z", "updated_at": "2026-03-04T09:00:00Z", "closed_at": "2026-03-04T09:00:00Z"}
+]
