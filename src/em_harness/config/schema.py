@@ -142,6 +142,7 @@ class Stakeholders:
 class TrackerSource:
     kind: Literal["linear", "github_issues", "jira"]
     credential: str | None = field(default=None, metadata=SECRET)
+    account: str | None = field(default=None, metadata=SECRET)  # jira: the login email, as a reference
     team_key: str | None = None        # e.g. ENG; issue keys look like ENG-123
     team_id: str | None = None
     workspace: str | None = None
@@ -156,6 +157,9 @@ class TrackerSource:
     state_labels: dict[str, StateCategory] = field(default_factory=dict)
     # Label -> priority 1 urgent .. 4 low, on top of the built-in P0-P3 and "priority: high" forms.
     priority_labels: dict[str, int] = field(default_factory=dict)
+    # jira: semantic field -> the site's field id, for fields that are custom per site.
+    # Keys: estimate, sprint, start_date, target_date (e.g. estimate: customfield_10016).
+    field_map: dict[str, str] = field(default_factory=dict)
 
     def validate(self, path: str, errors: Errors) -> None:
         for label, value in self.priority_labels.items():
@@ -164,9 +168,12 @@ class TrackerSource:
         if self.kind == "linear" and not self.team_key:
             errors.add(_join(path, "team_key"), "required for kind 'linear'")
         if self.kind == "jira":
-            for k in ("base_url", "project"):
+            for k in ("base_url", "project", "credential", "account"):
                 if not getattr(self, k):
                     errors.add(_join(path, k), "required for kind 'jira'")
+        unknown = set(self.field_map) - {"estimate", "sprint", "start_date", "target_date"}
+        for k in sorted(unknown):
+            errors.add(_join(_join(path, "field_map"), k), "unknown field (estimate, sprint, start_date, target_date)")
 
 
 @dataclass(kw_only=True)

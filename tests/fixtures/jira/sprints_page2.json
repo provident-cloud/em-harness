@@ -1,0 +1,4 @@
+{"startAt": 2, "maxResults": 2, "isLast": true, "values": [
+  {"id": 7, "name": "ENG Sprint 7", "state": "active", "startDate": "2026-03-02T00:00:00.000Z", "endDate": "2026-03-16T00:00:00.000Z", "originBoardId": 1},
+  {"id": 8, "name": "ENG Sprint 8", "state": "future", "originBoardId": 1}
+]}

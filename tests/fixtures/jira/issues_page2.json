@@ -1,0 +1,31 @@
+{"isLast": true, "issues": [
+  {"id": "10003", "key": "ENG-3", "fields": {
+    "summary": "Fix timezone in digest",
+    "status": {"name": "Done", "statusCategory": {"key": "done"}},
+    "priority": {"name": "Medium"},
+    "assignee": {"accountId": "acct-carol", "displayName": "Carol Quill", "emailAddress": "carol@example.com"},
+    "labels": ["Bug"], "created": "2026-02-18T09:00:00.000+0000", "updated": "2026-03-05T14:00:00.000+0000",
+    "resolutiondate": "2026-03-05T14:00:00.000+0000", "resolution": {"name": "Done"}, "duedate": null,
+    "statuscategorychangedate": "2026-03-05T14:00:00.000+0000",
+    "issuetype": {"name": "Bug", "hierarchyLevel": 0}, "parent": null,
+    "customfield_10016": 1,
+    "customfield_10020": [{"id": 6, "name": "ENG Sprint 6", "state": "closed", "boardId": 1}]}},
+  {"id": "10004", "key": "ENG-4", "fields": {
+    "summary": "Old exporter cleanup",
+    "status": {"name": "Closed", "statusCategory": {"key": "done"}},
+    "priority": {"name": "Low"}, "assignee": null,
+    "labels": ["Tech Debt"], "created": "2026-01-05T09:00:00.000+0000", "updated": "2026-03-04T09:00:00.000+0000",
+    "resolutiondate": "2026-03-04T09:00:00.000+0000", "resolution": {"name": "Won't Do"}, "duedate": null,
+    "statuscategorychangedate": "2026-03-04T09:00:00.000+0000",
+    "issuetype": {"name": "Task", "hierarchyLevel": 0}, "parent": null,
+    "customfield_10016": null, "customfield_10020": null}},
+  {"id": "10005", "key": "ENG-5", "fields": {
+    "summary": "Investigate flaky ingest test",
+    "status": {"name": "Backlog", "statusCategory": {"key": "new"}},
+    "priority": null,
+    "assignee": {"accountId": "acct-mallory", "displayName": "Mallory Stranger", "emailAddress": "mallory@example.org"},
+    "labels": [], "created": "2026-03-08T09:00:00.000+0000", "updated": "2026-03-08T09:00:00.000+0000",
+    "resolutiondate": null, "resolution": null, "duedate": null, "statuscategorychangedate": null,
+    "issuetype": {"name": "Task", "hierarchyLevel": 0}, "parent": null,
+    "customfield_10016": null, "customfield_10020": []}}
+]}
