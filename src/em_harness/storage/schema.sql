@@ -1,0 +1,320 @@
+-- Canonical store. DuckDB. Source-neutral: every collector maps its tool's records
+-- onto these tables, so a skill reads `work_items` whether the tracker is Linear,
+-- GitHub Issues or Jira.
+--
+-- Conventions
+--   source        the collector that wrote the row (e.g. 'linear', 'github').
+--                 Snapshot collectors replace only their own rows, so several
+--                 sources can share a table.
+--   source_id     the record's id in that tool. (source, source_id) identifies a row.
+--   *_raw         the person exactly as the tool reported them.
+--   *_id          (person columns) the roster member id, resolved from explicit
+--                 config handles; NULL when the handle is not on the roster.
+--   timestamps    TIMESTAMPTZ, absolute instants. Calendar dates are DATE.
+--   ingested_at   when the collector wrote the row.
+--
+-- Applied idempotently by `emh db migrate`: every statement is IF NOT EXISTS or
+-- OR REPLACE. Columns added later go through the additive migration list in
+-- storage/db.py, never through an edit that would only reach fresh stores.
+
+CREATE TABLE IF NOT EXISTS schema_meta (
+  version    INTEGER,
+  applied_at TIMESTAMPTZ
+);
+
+-- ---------------------------------------------------------------- provenance
+
+-- One row per unit per run, plus one row per run with unit = '*' carrying the
+-- overall status. status: ok | partial | error. `partial` means some units loaded
+-- and some failed; consumers treat the failed units as missing.
+CREATE TABLE IF NOT EXISTS ingest_runs (
+  run_id      VARCHAR,
+  source      VARCHAR,
+  unit        VARCHAR,
+  status      VARCHAR,
+  started_at  TIMESTAMPTZ,
+  finished_at TIMESTAMPTZ,
+  rows        INTEGER,
+  error       VARCHAR,
+  detail      VARCHAR
+);
+
+-- Incremental watermark per source and unit (e.g. the newest updated_at seen).
+CREATE TABLE IF NOT EXISTS ingest_cursors (
+  source     VARCHAR,
+  unit       VARCHAR,
+  value      VARCHAR,
+  updated_at TIMESTAMPTZ
+);
+
+-- ---------------------------------------------------------------- tracker
+
+-- Tracker items: active ones plus anything updated inside the lookback window.
+CREATE TABLE IF NOT EXISTS work_items (
+  source          VARCHAR,
+  source_id       VARCHAR,
+  key             VARCHAR,     -- human key, e.g. ENG-123
+  team_key        VARCHAR,
+  title           VARCHAR,
+  state           VARCHAR,     -- the tool's own state name
+  state_type      VARCHAR,     -- triage | backlog | unstarted | started | completed | canceled
+  priority        INTEGER,     -- 0 none | 1 urgent | 2 high | 3 medium | 4 low
+  estimate        DOUBLE,
+  assignee_id     VARCHAR,
+  assignee_raw    VARCHAR,
+  assignee_email  VARCHAR,
+  project         VARCHAR,
+  project_id      VARCHAR,
+  parent_key      VARCHAR,
+  labels          VARCHAR[],
+  cycle_number    INTEGER,
+  due_date        DATE,
+  sla_breaches_at TIMESTAMPTZ,
+  created_at      TIMESTAMPTZ,
+  updated_at      TIMESTAMPTZ,
+  started_at      TIMESTAMPTZ,
+  completed_at    TIMESTAMPTZ,
+  canceled_at     TIMESTAMPTZ,
+  url             VARCHAR,
+  ingested_at     TIMESTAMPTZ
+);
+
+-- Iterations (cycles, sprints). Scope histories are JSON arrays, one point per day.
+CREATE TABLE IF NOT EXISTS work_cycles (
+  source                  VARCHAR,
+  source_id               VARCHAR,
+  team_key                VARCHAR,
+  number                  INTEGER,
+  name                    VARCHAR,
+  starts_at               TIMESTAMPTZ,
+  ends_at                 TIMESTAMPTZ,
+  progress                DOUBLE,      -- 0.0-1.0
+  scope_history           VARCHAR,
+  completed_scope_history VARCHAR,
+  is_current              BOOLEAN,
+  ingested_at             TIMESTAMPTZ
+);
+
+-- Projects. `health` is what the owner self-reported; `rag` is derived from dates
+-- and progress so a stale self-report cannot hide a slipping project.
+-- first_target_date is the original estimate, recovered from project_date_changes:
+--   slip_days     = target_date - first_target_date
+--   accuracy_days = completion date - first_target_date (NULL until completed)
+CREATE TABLE IF NOT EXISTS projects (
+  source            VARCHAR,
+  source_id         VARCHAR,
+  name              VARCHAR,
+  url               VARCHAR,
+  status            VARCHAR,
+  status_type       VARCHAR,     -- backlog | planned | started | paused | completed | canceled
+  health            VARCHAR,     -- self-reported: on_track | at_risk | off_track | NULL
+  health_updated_at TIMESTAMPTZ,
+  rag               VARCHAR,     -- derived: red | amber | green | done
+  rag_reason        VARCHAR,
+  lead_id           VARCHAR,
+  lead_raw          VARCHAR,
+  lead_secondary_id VARCHAR,     -- from groups.yaml; trackers have one lead
+  group_name        VARCHAR,     -- the groups.yaml group this project belongs to, if any
+  progress          DOUBLE,
+  scope             INTEGER,
+  start_date        DATE,
+  target_date       DATE,
+  first_target_date DATE,
+  target_date_moves INTEGER,
+  slip_days         INTEGER,
+  accuracy_days     INTEGER,
+  team_keys         VARCHAR[],
+  issues_total      INTEGER,
+  issues_done       INTEGER,
+  issues_wip        INTEGER,
+  issues_open       INTEGER,
+  last_update_body  VARCHAR,
+  last_update_at    TIMESTAMPTZ,
+  created_at        TIMESTAMPTZ,
+  updated_at        TIMESTAMPTZ,
+  started_at        TIMESTAMPTZ,
+  completed_at      TIMESTAMPTZ,
+  canceled_at       TIMESTAMPTZ,
+  ingested_at       TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS project_milestones (
+  source            VARCHAR,
+  source_id         VARCHAR,
+  project_source_id VARCHAR,
+  name              VARCHAR,
+  sort_order        DOUBLE,
+  target_date       DATE,
+  issues_total      INTEGER,
+  issues_done       INTEGER,
+  issues_wip        INTEGER,
+  issues_open       INTEGER,
+  ingested_at       TIMESTAMPTZ
+);
+
+-- Every recorded move of a project's target date, re-read from the tool each run.
+CREATE TABLE IF NOT EXISTS project_date_changes (
+  source            VARCHAR,
+  project_source_id VARCHAR,
+  changed_at        TIMESTAMPTZ,
+  from_date         DATE,        -- NULL on the first assignment
+  to_date           DATE,
+  actor_raw         VARCHAR,
+  actor_id          VARCHAR,
+  ingested_at       TIMESTAMPTZ
+);
+
+-- ---------------------------------------------------------------- code
+
+-- Open change requests (pull/merge requests), current snapshot.
+CREATE TABLE IF NOT EXISTS code_reviews (
+  source              VARCHAR,
+  source_id           VARCHAR,
+  repo                VARCHAR,
+  number              INTEGER,
+  title               VARCHAR,
+  author_id           VARCHAR,
+  author_raw          VARCHAR,
+  review_state        VARCHAR,   -- approved | changes_requested | review_required | none
+  is_draft            BOOLEAN,
+  requested_reviewers VARCHAR[], -- raw handles
+  additions           INTEGER,
+  deletions           INTEGER,
+  created_at          TIMESTAMPTZ,
+  updated_at          TIMESTAMPTZ,
+  url                 VARCHAR,
+  ingested_at         TIMESTAMPTZ
+);
+
+-- Merged change requests over a rolling window (throughput, "what shipped").
+CREATE TABLE IF NOT EXISTS code_merged (
+  source      VARCHAR,
+  source_id   VARCHAR,
+  repo        VARCHAR,
+  number      INTEGER,
+  title       VARCHAR,
+  author_id   VARCHAR,
+  author_raw  VARCHAR,
+  additions   INTEGER,
+  deletions   INTEGER,
+  created_at  TIMESTAMPTZ,
+  merged_at   TIMESTAMPTZ,
+  url         VARCHAR,
+  ingested_at TIMESTAMPTZ
+);
+
+-- ---------------------------------------------------------------- on-call
+
+-- Pages: automated alerts that notified the on-call engineer, rolling window.
+-- noise_reason is set when a configured noise rule matched; NULL means genuine.
+CREATE TABLE IF NOT EXISTS pages (
+  source           VARCHAR,
+  source_id        VARCHAR,
+  number           INTEGER,
+  title            VARCHAR,
+  status           VARCHAR,    -- triggered | acknowledged | resolved
+  urgency          VARCHAR,
+  service          VARCHAR,
+  dedup_key        VARCHAR,
+  assignee_id      VARCHAR,
+  assignee_raw     VARCHAR,
+  first_assignee   VARCHAR,
+  acked_at         TIMESTAMPTZ,
+  ack_by           VARCHAR,
+  ack_latency_sec  INTEGER,
+  escalated        BOOLEAN,
+  escalation_count INTEGER,
+  escalated_to     VARCHAR[],
+  resolved_by      VARCHAR,
+  noise_reason     VARCHAR,
+  created_at       TIMESTAMPTZ,
+  resolved_at      TIMESTAMPTZ,
+  ingested_at      TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS oncall_shifts (
+  source      VARCHAR,
+  schedule_id VARCHAR,
+  level       INTEGER,         -- escalation level; 1 = primary
+  member_id   VARCHAR,
+  member_raw  VARCHAR,
+  starts_at   TIMESTAMPTZ,
+  ends_at     TIMESTAMPTZ,
+  ingested_at TIMESTAMPTZ
+);
+
+-- ---------------------------------------------------------------- observability
+
+-- Monitor status snapshot. A muted monitor still evaluates and can be alerting;
+-- muted_until keeps "nothing is firing" distinguishable from "nobody is told".
+CREATE TABLE IF NOT EXISTS monitors (
+  source         VARCHAR,
+  source_id      VARCHAR,
+  name           VARCHAR,
+  status         VARCHAR,       -- ok | alert | warn | no_data | ...
+  type           VARCHAR,
+  tags           VARCHAR[],
+  priority       INTEGER,
+  muted_until    TIMESTAMPTZ,
+  last_triggered TIMESTAMPTZ,
+  ingested_at    TIMESTAMPTZ
+);
+
+-- SLO observations, appended each run; the trend accrues from repeated runs.
+-- budget_remaining_pct is derived and goes negative when the budget is overspent.
+CREATE TABLE IF NOT EXISTS slos (
+  source               VARCHAR,
+  source_id            VARCHAR,
+  ts                   TIMESTAMPTZ,
+  name                 VARCHAR,
+  scope                VARCHAR,  -- e.g. a region or cluster tag
+  timeframe            VARCHAR,
+  target_pct           DOUBLE,
+  sli_value            DOUBLE,
+  budget_remaining_pct DOUBLE,
+  ingested_at          TIMESTAMPTZ
+);
+
+-- Configured metric series (observability.metrics[].key), appended.
+CREATE TABLE IF NOT EXISTS metric_points (
+  source      VARCHAR,
+  key         VARCHAR,
+  ts          TIMESTAMPTZ,
+  dims_json   VARCHAR,         -- JSON object of group-by values; '{}' when ungrouped
+  value       DOUBLE,
+  ingested_at TIMESTAMPTZ
+);
+
+-- ---------------------------------------------------------------- chat
+
+-- Channel messages and thread replies over a rolling window. `scope` carries the
+-- channel's publishing rule from config, so "never publish stealth" is a WHERE.
+CREATE TABLE IF NOT EXISTS chat_messages (
+  source       VARCHAR,
+  channel_id   VARCHAR,
+  channel_key  VARCHAR,
+  scope        VARCHAR,        -- internal | cross-team | members | stealth
+  ts           VARCHAR,        -- the tool's message id; Slack ts kept as exact text
+  thread_ts    VARCHAR,
+  is_reply     BOOLEAN,
+  user_id      VARCHAR,        -- roster member id
+  user_raw     VARCHAR,
+  is_bot       BOOLEAN,
+  text         VARCHAR,
+  reply_count  INTEGER,
+  latest_reply VARCHAR,
+  permalink    VARCHAR,
+  posted_at    TIMESTAMPTZ,
+  ingested_at  TIMESTAMPTZ
+);
+
+-- ---------------------------------------------------------------- views
+
+-- Latest overall run per source.
+CREATE OR REPLACE VIEW latest_runs AS
+SELECT source, status, rows, error, started_at, finished_at,
+       date_diff('minute', finished_at, current_timestamp) AS age_minutes
+FROM ingest_runs r
+WHERE unit = '*'
+  AND finished_at = (SELECT max(finished_at) FROM ingest_runs
+                     WHERE source = r.source AND unit = '*');

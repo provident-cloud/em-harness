@@ -127,6 +127,25 @@ def cmd_roster(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_db(args: argparse.Namespace) -> int:
+    from .storage import db
+
+    h = homemod.resolve(args.home)
+    if not h.root.exists():
+        print(f"ERROR: no instance home at {h.root}; run `emh init` first", file=sys.stderr)
+        return 1
+    if args.db_cmd == "migrate" and not h.db_path.exists():
+        print(f"ERROR: no store at {h.db_path}; run `emh db init`", file=sys.stderr)
+        return 1
+    conn = db.connect(h.db_path)
+    try:
+        version = db.migrate(conn)
+    finally:
+        conn.close()
+    print(f"store ready at {h.db_path} (schema {version})")
+    return 0
+
+
 def cmd_leak_check(args: argparse.Namespace) -> int:
     h = homemod.resolve(args.home)
     rules = leakcheck.load_rules(h.config)
@@ -178,6 +197,12 @@ def main(argv: list[str] | None = None) -> int:
     ros.add_argument("--json", action="store_true")
     ros.add_argument("--all", action="store_true", help="include former members")
     ros.set_defaults(fn=cmd_roster)
+
+    dbp = sub.add_parser("db", help="create or migrate the local store")
+    dbp.add_argument("db_cmd", choices=["init", "migrate"],
+                     help="init creates the store if needed; migrate requires it to exist. Both are idempotent.")
+    dbp.set_defaults(fn=cmd_db)
+
     lc = sub.add_parser("leak-check", help="refuse instance data or identifying text in the repo")
     mode = lc.add_mutually_exclusive_group()
     mode.add_argument("--staged", action="store_true", help="check the staged diff (pre-commit)")

@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [{ name = "Eric Loflin" }]
 license = { text = "Proprietary. All rights reserved." }
 requires-python = ">=3.11"
-dependencies = ["pyyaml>=6"]
+dependencies = ["pyyaml>=6", "duckdb>=1.1"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
@@ -22,7 +22,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-em_harness = ["examples/config/*.yaml"]
+em_harness = ["examples/config/*.yaml", "storage/schema.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
