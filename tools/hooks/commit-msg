@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks commit messages that carry identifying text.
+root=$(git rev-parse --show-toplevel)
+PYTHONPATH="$root/src${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m em_harness.cli leak-check --message "$1"

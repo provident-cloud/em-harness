@@ -1,0 +1,5 @@
+#!/bin/sh
+# Blocks commits that carry instance data or identifying text.
+# Enable once per clone:  git config core.hooksPath tools/hooks
+root=$(git rev-parse --show-toplevel)
+PYTHONPATH="$root/src${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m em_harness.cli leak-check --staged

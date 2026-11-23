@@ -1,0 +1,4 @@
+#!/bin/sh
+# Scans every reachable blob, commit message, author and ref before anything leaves the machine.
+root=$(git rev-parse --show-toplevel)
+PYTHONPATH="$root/src${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m em_harness.cli leak-check --history

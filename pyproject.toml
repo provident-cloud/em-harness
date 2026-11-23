@@ -1,0 +1,26 @@
+[project]
+name = "em-harness"
+version = "0.1.0"
+description = "Engine for an engineering-manager assistant: collect team signals into a local store, keep typed beliefs, and draft briefs for any agent harness."
+readme = "README.md"
+authors = [{ name = "Eric Loflin" }]
+license = { text = "Proprietary. All rights reserved." }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+emh = "em_harness.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
