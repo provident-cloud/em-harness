@@ -1,0 +1,18 @@
+{"data": {"repository": {"pullRequests": {
+  "pageInfo": {"hasNextPage": true, "endCursor": "Y3Vyc29yOjE="},
+  "nodes": [
+    {"id": "PR_kwEXAMPLE101", "number": 101, "title": "Add retry to export job",
+     "url": "https://github.com/acme/api/pull/101", "additions": 120, "deletions": 14,
+     "createdAt": "2026-03-02T15:00:00Z", "updatedAt": "2026-03-09T10:00:00Z",
+     "isDraft": false, "reviewDecision": "REVIEW_REQUIRED",
+     "author": {"login": "alice-a"},
+     "reviews": {"nodes": [
+       {"state": "COMMENTED", "submittedAt": "2026-03-04T09:30:00Z", "author": {"login": "outsider-dev"}},
+       {"state": "COMMENTED", "submittedAt": "2026-03-03T18:00:00Z", "author": {"login": "alice-a"}},
+       {"state": "PENDING", "submittedAt": null, "author": {"login": "carolc"}}
+     ]},
+     "reviewRequests": {"nodes": [
+       {"requestedReviewer": {"__typename": "User", "login": "bobbrown"}},
+       {"requestedReviewer": {"__typename": "Team", "slug": "platform-reviewers"}}
+     ]}}
+  ]}}}}

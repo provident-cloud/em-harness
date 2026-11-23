@@ -137,4 +137,4 @@ def test_cli_db_init_and_migrate(tmp_path, capsys):
     assert cli.main(["--home", str(home), "db", "migrate"]) == 1  # no store yet
     assert cli.main(["--home", str(home), "db", "init"]) == 0
     assert cli.main(["--home", str(home), "db", "migrate"]) == 0
-    assert "schema 1" in capsys.readouterr().out
+    assert f"schema {db.SCHEMA_VERSION}" in capsys.readouterr().out

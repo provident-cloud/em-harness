@@ -7,3 +7,6 @@ from .registry import capabilities, enabled, register, select, unmatched
 
 __all__ = ["Collector", "CollectorContext", "EmptySnapshot", "Fetched", "RunResult", "UnitResult",
            "capabilities", "enabled", "register", "select", "unmatched"]
+
+# Importing a collector module registers it.
+from . import github  # noqa: E402,F401

@@ -183,7 +183,11 @@ CREATE TABLE IF NOT EXISTS code_reviews (
   created_at          TIMESTAMPTZ,
   updated_at          TIMESTAMPTZ,
   url                 VARCHAR,
-  ingested_at         TIMESTAMPTZ
+  ingested_at         TIMESTAMPTZ,
+  requested_reviewer_ids VARCHAR[], -- roster ids of requested reviewers that resolve
+  reviewed_by         VARCHAR[],    -- raw handles that submitted a review (author excluded)
+  reviewer_ids        VARCHAR[],    -- roster ids among reviewed_by
+  first_review_at     TIMESTAMPTZ
 );
 
 -- Merged change requests over a rolling window (throughput, "what shipped").
@@ -200,7 +204,10 @@ CREATE TABLE IF NOT EXISTS code_merged (
   created_at  TIMESTAMPTZ,
   merged_at   TIMESTAMPTZ,
   url         VARCHAR,
-  ingested_at TIMESTAMPTZ
+  ingested_at TIMESTAMPTZ,
+  reviewed_by     VARCHAR[],
+  reviewer_ids    VARCHAR[],
+  first_review_at TIMESTAMPTZ
 );
 
 -- ---------------------------------------------------------------- on-call

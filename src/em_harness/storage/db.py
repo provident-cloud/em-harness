@@ -15,14 +15,23 @@ from typing import Any, Iterable
 
 import duckdb
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 ALL_UNITS = "*"
 LOCK_BACKOFF_S = (0.25, 0.5, 1.0, 2.0, 4.0, 8.0)
 
 # Additive migrations: (table, column, type). schema.sql's CREATE TABLE IF NOT EXISTS
 # never changes a table that already exists, so a column added after a store was
 # created is listed here as well. Add only; never drop or retype.
-MIGRATIONS: tuple[tuple[str, str, str], ...] = ()
+MIGRATIONS: tuple[tuple[str, str, str], ...] = (
+    # schema 2: review detail on change requests
+    ("code_reviews", "requested_reviewer_ids", "VARCHAR[]"),
+    ("code_reviews", "reviewed_by", "VARCHAR[]"),
+    ("code_reviews", "reviewer_ids", "VARCHAR[]"),
+    ("code_reviews", "first_review_at", "TIMESTAMPTZ"),
+    ("code_merged", "reviewed_by", "VARCHAR[]"),
+    ("code_merged", "reviewer_ids", "VARCHAR[]"),
+    ("code_merged", "first_review_at", "TIMESTAMPTZ"),
+)
 
 CANONICAL_TABLES = (
     "work_items", "work_cycles", "projects", "project_milestones", "project_date_changes",
