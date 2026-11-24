@@ -171,9 +171,11 @@ def cmd_collect(args: argparse.Namespace) -> int:
 def cmd_doctor(args: argparse.Namespace) -> int:
     from . import doctor
 
+    from . import setup as setupmod
+
     h = homemod.resolve(args.home)
     try:
-        checks = doctor.run(h, args.skill)
+        checks = doctor.run(h, args.skill, install=lambda: setupmod.doctor_rows(h, args.skill))
     except KeyError as e:
         print(f"ERROR: {e.args[0]}", file=sys.stderr)
         return 1
@@ -253,7 +255,10 @@ def cmd_leak_check(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from . import __version__
+
     p = argparse.ArgumentParser(prog="emh")
+    p.add_argument("--version", action="version", version=f"emh {__version__}")
     p.add_argument("--home", help=f"instance home (default: ${homemod.ENV_VAR} or XDG data dir)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("paths", help="show where the instance lives").set_defaults(fn=cmd_paths)

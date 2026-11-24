@@ -58,18 +58,21 @@ class Check:
 
 
 def run(home: Home, skill: str | None = None,
-        resolve: Callable[..., str] | None = None) -> list[Check]:
+        resolve: Callable[..., str] | None = None,
+        install: Callable[[], list[Check]] | None = None) -> list[Check]:
+    """`install` supplies the install rows (`setup.doctor_rows`); they come first because
+    a config failure returns early and the install may be why the config is missing."""
     resolve = resolve or secretsmod.resolve
     if skill is not None and skill not in SKILL_SOURCES:
         raise KeyError(f"unknown skill {skill!r} (known: {', '.join(sorted(SKILL_SOURCES))})")
-    checks: list[Check] = []
+    checks: list[Check] = list(install()) if install else []
 
     try:
         cfg = configmod.load(home.config)
     except configmod.ConfigError as e:
         first = e.errors[0] if e.errors else "invalid"
         more = f" (+{len(e.errors) - 1} more; run `emh config validate`)" if len(e.errors) > 1 else ""
-        return [Check("config", "fail", first + more)]
+        return checks + [Check("config", "fail", first + more)]
     checks.append(Check("config", "warn" if cfg.warnings else "ok",
                         f"{len(cfg.warnings)} warning(s); run `emh config validate`" if cfg.warnings else "valid"))
 

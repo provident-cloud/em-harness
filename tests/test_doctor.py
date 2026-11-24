@@ -35,6 +35,12 @@ def test_invalid_config_is_the_only_check(h):
     assert check.status == "fail" and "manager: required" in check.detail and "+1 more" in check.detail
 
 
+def test_install_rows_survive_an_invalid_config(h):
+    (h.config / "harness.yaml").write_text("schema_version: 1\n")
+    checks = doctor.run(h, resolve=ok_resolve, install=lambda: [doctor.Check("emh on PATH", "warn", "not found")])
+    assert [c.name for c in checks] == ["emh on PATH", "config"]
+
+
 def test_fresh_home_without_store(h, fake_registry):
     checks = _by_name(doctor.run(h, resolve=ok_resolve))
     assert checks["config"].status == "ok"
@@ -114,13 +120,21 @@ def test_unknown_skill(h):
 
 
 def test_cli_doctor(h, fake_registry, monkeypatch, capsys):
+    from em_harness import setup as setupmod
+
     monkeypatch.setattr(secrets, "resolve", ok_resolve)
+    seen = []
+    monkeypatch.setattr(setupmod, "doctor_rows",
+                        lambda home, skill: seen.append(skill) or [doctor.Check("duckdb", "ok", "1.0")])
     assert cli.main(["--home", str(h.root), "doctor"]) == 1  # no store
     cli.main(["--home", str(h.root), "db", "init"])
     _collect(h, ["fake_tracker"])
     capsys.readouterr()
     assert cli.main(["--home", str(h.root), "doctor", "--for", "status-updates", "--json"]) == 0
     out = json.loads(capsys.readouterr().out)
+    assert out[0]["name"] == "duckdb"  # install rows come before the config check
     assert {c["name"]: c["status"] for c in out} == {
-        "config": "ok", "credential sources.tracker.credential": "ok", "store": "ok", "collect fake_tracker": "ok"}
+        "duckdb": "ok", "config": "ok", "credential sources.tracker.credential": "ok", "store": "ok",
+        "collect fake_tracker": "ok"}
+    assert seen == [None, "status-updates"]
     assert cli.main(["--home", str(h.root), "doctor", "--for", "astrology"]) == 1
