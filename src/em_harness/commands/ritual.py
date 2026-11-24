@@ -45,7 +45,7 @@ def cmd_capture(args: argparse.Namespace) -> int:
         return 0
     verb = "would record" if args.dry_run else "recorded"
     for n in res["notes"]:
-        extra = "".join(f" ({i})" for i in n["issues"]) + (f"  [{', '.join(n['people'])}]" if n["people"] else "")
+        extra = "".join(f" ({i})" for i in n["issues"] if i not in n["text"]) + (f"  [{', '.join(n['people'])}]" if n["people"] else "")
         print(f"note [{n['flag']}] {n['text'][:70]}{extra}")
     for d in res["delegations"]:
         if args.dry_run:
