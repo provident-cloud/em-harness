@@ -284,6 +284,10 @@
       "ts": "2026-03-10T17:00:00Z"
     }
   ],
+  "orchestration": {
+    "reason": "the gardener already ran today",
+    "run_triage": false
+  },
   "patterns": [
     {
       "confidence": "high",
@@ -386,6 +390,57 @@
     ]
   },
   "skill": "radar",
+  "staleness": {
+    "collectors": [
+      {
+        "age_minutes": 60,
+        "failed_units": [
+          "metric:api_5xx"
+        ],
+        "source": "datadog",
+        "stale": false,
+        "status": "partial"
+      },
+      {
+        "age_minutes": 60,
+        "source": "github",
+        "stale": false,
+        "status": "ok"
+      },
+      {
+        "age_minutes": 60,
+        "source": "linear",
+        "stale": false,
+        "status": "ok"
+      },
+      {
+        "age_minutes": 60,
+        "source": "pagerduty",
+        "stale": false,
+        "status": "ok"
+      },
+      {
+        "age_minutes": 60,
+        "source": "slack",
+        "stale": false,
+        "status": "ok"
+      }
+    ],
+    "gardener": {
+      "days_since": 0,
+      "dry_run": false,
+      "last_triage_run": "2026-03-11T14:40:00Z",
+      "ran_today": true
+    },
+    "last_radar_run": {
+      "mode": "scan",
+      "ran_at": "2026-03-11T14:30:00Z"
+    },
+    "needs_refresh": [],
+    "partial": [
+      "datadog"
+    ]
+  },
   "tiers": [
     {
       "items": [
@@ -432,6 +487,27 @@
     {
       "items": [
         {
+          "assignee": "bob",
+          "dominant": "strategic",
+          "forces": {
+            "decay": 3,
+            "leverage": 0,
+            "risk": 3,
+            "strategic": 3,
+            "surprise": 0
+          },
+          "kind": "watch",
+          "ref": "ENG-107",
+          "related": [],
+          "score": 9.0,
+          "state": "In Progress",
+          "tier": "strategic",
+          "tier_label": "Strategic",
+          "title": "Investigate flaky ingest job",
+          "url": "https://tracker.example.com/ENG-107",
+          "why": "watch list (manual): flaky ingest keeps paging"
+        },
+        {
           "assignee": null,
           "dominant": "strategic",
           "forces": {
@@ -449,6 +525,27 @@
           "tier_label": "Strategic",
           "title": "Rate limiting for the Initech API",
           "why": "unassigned, start_soon"
+        },
+        {
+          "assignee": null,
+          "dominant": "strategic",
+          "forces": {
+            "decay": 3,
+            "leverage": 0,
+            "risk": 1,
+            "strategic": 3,
+            "surprise": 0
+          },
+          "kind": "watch",
+          "ref": "ENG-106",
+          "related": [],
+          "score": 7.0,
+          "state": "Todo",
+          "tier": "strategic",
+          "tier_label": "Strategic",
+          "title": "Rate limiting for the Initech API",
+          "url": "https://tracker.example.com/ENG-106",
+          "why": "watch list (auto): revenue"
         },
         {
           "dominant": "strategic",

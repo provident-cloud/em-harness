@@ -13,6 +13,7 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Any
 
+from .. import bookkeeping as bk
 from ..scoring import capacity as cap
 from . import common
 from .base import Ctx, envelope, short
@@ -173,6 +174,8 @@ def build(ctx: Ctx) -> dict[str, Any]:
         "decision_queue": decisions,
         "pull_list": _pull_list(ctx, {d["key"] for d in decisions}, wip, cap_rows[0]["net"] if cap_rows else 0),
         "watch": [{"key": s["key"], "why": f"in progress, untouched {s['stale_days']}d"} for s in fl["flow"]["stale_wip"]],
+        "watch_list": [{k: w[k] for k in ("key", "title", "reason", "added_by", "state", "closed")}
+                       for w in bk.watch_list(ctx.conn)],
     }
     return envelope(ctx, "capacity", sections, period=ctx.cfg.groups.period,
                     cycle=cycle[0] if cycle else None)

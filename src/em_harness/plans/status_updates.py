@@ -21,6 +21,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from .. import dates
+from ..scoring.capacity import project_rag
 from ..trackers.protocol import fold
 from . import plan as planmod
 
@@ -98,6 +99,8 @@ def draft(conn, cfg, *, now: datetime, ttl: timedelta = planmod.DEFAULT_TTL) -> 
     rows = _rows(conn, tracker.kind if tracker else None)
     if not rows:
         raise StatusUpdateError("no projects in the store; run `emh collect tracker` first")
+    today = dates.local_date(now, h.cadence.timezone)
+    has_health = any(r.get("health") is not None for r in rows)
     items: list[dict[str, Any]] = []
     decisions: list[dict[str, Any]] = []
     rollup: list[dict[str, Any]] = []
@@ -106,7 +109,8 @@ def draft(conn, cfg, *, now: datetime, ttl: timedelta = planmod.DEFAULT_TTL) -> 
         decisions.append({"project": row["name"], "decision": d, "meaning": DECISIONS[d]})
         if d in ("never", "closed", "other-team", "bucket"):
             continue
-        health = RAG_HEALTH.get(row.get("rag") or "")
+        rag = project_rag(row, today, has_health=has_health)
+        health = RAG_HEALTH.get((rag or {}).get("rag") or "")
         rollup.append({"project": row["name"], "decision": d, "health": health,
                        "target_date": row.get("target_date"), "progress": row.get("progress")})
         if d not in POSTING:
@@ -117,13 +121,13 @@ def draft(conn, cfg, *, now: datetime, ttl: timedelta = planmod.DEFAULT_TTL) -> 
             params["health"] = health
         else:
             needs.append("health")
-        reason = f"derived {row.get('rag')}: {row.get('rag_reason')}" if row.get("rag") else "no derived health"
+        reason = f"{rag['basis']} {rag['rag']}: {rag['reason']}" if rag else "no derived health"
         items.append({
             "action": "project_update", "target": row["name"], "params": params, "needs": needs,
             "rationale": f"{DECISIONS[d]} ({reason})",
             "provenance": {"skill": SKILL, "derived_from_untrusted_text": True,
                            "basis": "health from collected dates and progress; body drafted from collected text"},
-            "evidence": _evidence(row),
+            "evidence": {**_evidence(row), **({"rag_now": rag} if rag else {})},
         })
     if su.rollup:
         healths = [r["health"] for r in rollup if r["decision"] in POSTING]
@@ -139,7 +143,6 @@ def draft(conn, cfg, *, now: datetime, ttl: timedelta = planmod.DEFAULT_TTL) -> 
                            "basis": "body drafted from the project updates in this plan"},
             "evidence": {"projects": rollup},
         })
-    today = dates.local_date(now, h.cadence.timezone)
     return planmod.new_plan(
         SKILL, items, now=now, ttl=ttl, tracker=tracker.kind if tracker else None,
         summary=f"{sum(i['action'] == 'project_update' for i in items)} project update(s)"

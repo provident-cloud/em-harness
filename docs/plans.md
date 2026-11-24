@@ -122,8 +122,11 @@ when nothing would change, and never retry a write.
 `cadence.status_updates` and decides per project: `post`, `wrap-up`, `paused`,
 `not-started`, `other-team` (lead not on the roster and not in `also_post`),
 `bucket`, `closed`, `never`. Projects to post get a `project_update` item whose
-health comes from the derived red/amber/green (green on_track, amber at_risk, red
-off_track) or is left in `needs`; the body is always in `needs`. With `rollup` set,
+health comes from the red/amber/green recomputed as of the draft day from dates,
+progress and any self-reported health (`scoring/capacity.project_rag`; green
+on_track, amber at_risk, red off_track), falls back to the value stored at ingest
+when the project has no status, or is left in `needs`; `evidence.rag_now` says
+which; the body is always in `needs`. With `rollup` set,
 an `initiative_update` item carries the worst project health. The skill drafts each
 body from the item's `evidence`, fills it with `emh plan edit`, shows the person
 every draft, and approves each by id once they agree.

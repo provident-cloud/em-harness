@@ -540,6 +540,53 @@ CREATE TABLE IF NOT EXISTS backlog_scores (
   source             VARCHAR
 );
 
+-- ---------------------------------------------------------------- skill bookkeeping
+
+-- Items radar keeps scoring until they close. The gardener adds `auto` entries
+-- when a score crosses a watch rule (scoring/backlog.watch_reason) and prunes
+-- them when the item reaches done or canceled; `manual` entries are removed
+-- only by hand. Written by `emh backlog watch` and `emh backlog score`.
+CREATE TABLE IF NOT EXISTS watch_list (
+  key          VARCHAR PRIMARY KEY,
+  title        VARCHAR,
+  reason       VARCHAR,
+  radar_force  VARCHAR,     -- the force the score hint loads first
+  score_hint   INTEGER,     -- spread over forces by scoring/radar.watch_forces
+  added_by     VARCHAR,     -- auto | manual
+  related      VARCHAR[],
+  note         VARCHAR,
+  added_at     TIMESTAMPTZ,
+  updated_at   TIMESTAMPTZ
+);
+
+-- One row per backlog-gardener run, any mode, dry runs included. The newest
+-- triage row is `last_triage_run`, which radar's staleness check reads.
+CREATE TABLE IF NOT EXISTS triage_runs (
+  id           VARCHAR PRIMARY KEY,
+  mode         VARCHAR,     -- triage | health | plan | review
+  status       VARCHAR,     -- ok | partial | error
+  dry_run      BOOLEAN,
+  model        VARCHAR,     -- the model tier the run used
+  processed    INTEGER,
+  deferred     VARCHAR[],   -- items left for a stronger model
+  plan_id      VARCHAR,     -- the plan the run proposed, if any
+  report_path  VARCHAR,
+  summary      VARCHAR,
+  started_at   TIMESTAMPTZ,
+  finished_at  TIMESTAMPTZ
+);
+
+-- One row per recorded radar run, with the scored items it showed, so a later
+-- check or close can diff against the morning scan. Written by `emh radar record`.
+CREATE TABLE IF NOT EXISTS radar_runs (
+  id           VARCHAR PRIMARY KEY,
+  mode         VARCHAR,     -- scan | check | close | review
+  local_date   DATE,
+  items        VARCHAR,     -- JSON list of {kind, ref, title, tier, score}
+  brief_path   VARCHAR,
+  ran_at       TIMESTAMPTZ
+);
+
 -- ---------------------------------------------------------------- views
 
 -- Latest overall run per source.

@@ -2,7 +2,7 @@
 
 An engine for an engineering manager's assistant. It collects what the team's tools already know (tickets, pull requests, chat, alerts, on-call), keeps a local store and a typed set of beliefs, and gives any agent harness a small, accurate context to write briefs, meeting agendas and weekly updates from.
 
-**Status:** early. The instance-home split, leak guard, typed config, credential resolution, identity mapping, the DuckDB store, the collectors below, the notes log, typed beliefs, deterministic scoring and `emh context` exist. Skills are being built.
+**Status:** early. The instance-home split, leak guard, typed config, credential resolution, identity mapping, the DuckDB store, the collectors below, the notes log, typed beliefs, deterministic scoring, `emh context`, plans and the first agent skills exist.
 
 ## Collectors
 
@@ -23,11 +23,48 @@ All three trackers produce the same canonical rows, checked by one contract test
 | `emh board [--group G] [--by group\|owner\|rag] [--accuracy] [--format table\|md\|json]` | project board from the store: RAG, owner, % complete, original vs current target and slip, next milestone, open items; optional estimate-accuracy baseline |
 | `emh backup [--to DIR] [--keep N]`, `emh backup list`, `emh backup restore <snapshot> --into <home> [--force]` | owner-only snapshots of config, store (copied under the write lock), notes and private files; warns when a path is inside a cloud-synced folder |
 | `emh repo match <KEY>` / `emh worktree plan <KEY>` | which local checkout an item belongs to (repos.yaml: labels, then project, then team) and the branch name, worktree path and git command for it, printed and never run |
+| `emh render brief <md> [--out PATH\|-]` | a Markdown brief as one self-contained HTML page (stdlib only; raw HTML escaped) |
+| `emh backlog watch add\|remove\|list\|prune`, `emh backlog run record\|last`, `emh backlog item <KEY>` | the watch list radar scores, the gardener's run log (`last_triage_run`), one item's score and readiness |
+| `emh radar record\|runs` | store what a radar run showed so check and close diff against the morning scan |
 | `emh search index\|query\|status` | optional semantic index over notes, delegations, beliefs, weekly snapshots, briefs and reports; 1:1 notes only with `--include-private`. See [docs/search.md](docs/search.md) |
 
 ## Writes
 
 Changes to a tracker are plans: a skill writes one, a person approves items, and `emh apply` executes only those, logging each to a `mutations` table. Items built from ingested text are approved one by one and never applied automatically; closing an issue needs a live read of its comments first. See [docs/plans.md](docs/plans.md).
+
+## Skills
+
+The `em-harness` plugin packages thin agent skills. Each one preflights with `emh doctor --for <skill>`, reads `emh context <skill>`, narrates and judges by the rules in its SKILL.md, and proposes any external write as a plan.
+
+| skill | ask for it with | what it does |
+| --- | --- | --- |
+| `radar` | "morning scan", "anything new", "close out the day", "weekly review", "standup" | daily brief by tier (scan), deltas since the scan (check), what moved / what to carry / predictions to grade (close), calibration and belief expiry (review), per-person standup |
+| `backlog-gardener` | "triage the backlog", "backlog health", "plan the cycle", "priority queue" | triage with completeness judgments and lifecycle proposals, health report, cycle plan, priority review |
+| `capacity-review` | "capacity review", "do we have room" | groups, project board, commitment dates, load, net capacity, decisions, pull list |
+| `group-board` | "group board", "which projects are red" | group status and the derived project board |
+| `status-updates` | "status updates", "post project health" | drafts project updates from evidence, review in chat, posts approved items |
+| `implement-issues` | "implement ENG-123" | readiness check, repo match, worktree, coding agent, verification, self-review, PR on approval |
+| `doctor` | "doctor", "is my data fresh" | config, credentials, store and freshness, with fixes |
+| `help` | "help" | the skills and the commands worth knowing |
+
+Command aliases: `/morning`, `/midday`, `/eod` (radar scan, check, close), `/triage` (gardener), `/preflight` (doctor).
+
+### Install
+
+```sh
+pip install -e .                  # the engine: provides `emh` (add ".[dev]" for tests, ".[search]" for the index)
+emh init --example                # instance home with example config; edit config/harness.yaml
+emh config validate && emh db init && emh collect
+```
+
+Then, in Claude Code:
+
+```
+/plugin marketplace add <path or git URL of this repo>
+/plugin install em-harness@em-harness
+```
+
+Skills call `emh` on the PATH, so install the engine into the environment the agent's shell uses.
 
 ## Design in one paragraph
 

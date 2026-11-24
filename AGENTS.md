@@ -32,9 +32,13 @@ src/em_harness/   engine package (CLI: emh)
   commands/       subcommand groups registered by cli.py
   search/         optional semantic index: loaders, embedder and vector-store interfaces
   plans/          plan files, approval rules, apply, status-update drafting
+  bookkeeping.py  watch list, gardener run log, radar run log
+  htmlrender.py   stdlib Markdown to HTML for briefs
   trackers/       TrackerWriter protocol and the Linear, Jira and GitHub Issues writers
 tests/            pytest; fixtures under tests/fixtures/ only, hand-written and fictional
 tools/hooks/      git hooks (leak check)
+plugins/em-harness/  skills/<name>/SKILL.md (thin: doctor, context, judgment rules, plans) and commands/ aliases;
+                  tests/test_skills.py lints them
 docs/             collectors.md: config keys and tables per collector; search.md: the search extra; plans.md: proposed writes
                   context.md: context documents, notes, beliefs, delegations, snapshots
 ```
@@ -65,7 +69,12 @@ emh belief add|list|resolve|expire|calibration
 emh delegate add|list|close|due|stats
 emh 1on1 note add|list|latest
 emh snapshot save|show|compare|set
-emh backlog score <KEY> --impact --urgency --alignment --effort
+emh backlog score <KEY> --impact --urgency --alignment --effort   # auto-adds to the watch list when a watch rule fires
+emh backlog watch add|remove|list|prune   # manual entries are only removed by hand
+emh backlog run record|last [--mode triage|health|plan|review]
+emh backlog item <KEY> [--json]          # store row, score, watch entry, agent readiness
+emh radar record [--mode scan|check|close|review] [--brief PATH] | emh radar runs
+emh render brief <md> [--out PATH|-]
 emh context <skill> [--mode] [--week] [--member] [--group] [--capacity] [--format md|json]
 emh board [--group G] [--by group|owner|rag] [--accuracy] [--format table|md|json]
 emh backup [--to DIR] [--keep N] | emh backup list | emh backup restore <snapshot> --into <home> [--force]

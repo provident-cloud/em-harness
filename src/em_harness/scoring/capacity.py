@@ -15,6 +15,11 @@ Group RAG: a groups.yaml group's tracker projects (matched by the collector's
 group_name) carry a derived rag; the group takes its worst. A group with no
 matched project is amber with that reason, never green by default.
 
+Project RAG (`project_rag`) is recomputed as of the day it is asked for, from
+the project's dates, progress and self-reported health, with the same rules the
+collector applies at ingest (collectors/tracker.derive_rag); a project row with
+no status falls back to the RAG stored at ingest.
+
 Estimate accuracy uses completed projects only: accuracy_days is completion
 minus the first target ever set (positive is late). The median is the headline
 because one very late project distorts the mean.
@@ -29,6 +34,7 @@ import statistics
 from datetime import date, timedelta
 from typing import Any, Iterable
 
+from ..collectors.tracker import derive_rag
 from ..config.schema import CapacityScoring, Commitments
 
 RAG_ORDER = {"red": 0, "amber": 1, "green": 2, "done": 3}
@@ -96,6 +102,18 @@ def group_rag(group_name: str, projects: list[dict[str, Any]]) -> dict[str, Any]
     worst = min(mine, key=lambda p: (RAG_ORDER.get(p["rag"], 1), p.get("target_date") or date.max))
     return {"rag": worst["rag"], "reason": f"{worst['name']}: {worst.get('rag_reason')}",
             "projects": [p["name"] for p in sorted(mine, key=lambda p: p["name"])]}
+
+
+def project_rag(row: dict[str, Any], today: date, *, has_health: bool) -> dict[str, Any] | None:
+    """{rag, reason, basis}: `derived` as of today, else `stored` from ingest, else None."""
+    if row.get("status_type") is not None:
+        rag, reason = derive_rag(status_type=row["status_type"], target_date=row.get("target_date"),
+                                 progress=row.get("progress"), today=today, health=row.get("health"),
+                                 health_updated_at=row.get("health_updated_at"), has_health=has_health)
+        return {"rag": rag, "reason": reason, "basis": "derived"}
+    if row.get("rag"):
+        return {"rag": row["rag"], "reason": row.get("rag_reason"), "basis": "stored"}
+    return None
 
 
 def accuracy(projects: Iterable[dict[str, Any]]) -> dict[str, Any]:

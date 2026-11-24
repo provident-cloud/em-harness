@@ -377,5 +377,23 @@
       "key": "ENG-118",
       "why": "in progress, untouched 9d"
     }
+  ],
+  "watch_list": [
+    {
+      "added_by": "manual",
+      "closed": false,
+      "key": "ENG-107",
+      "reason": "flaky ingest keeps paging",
+      "state": "In Progress",
+      "title": "Investigate flaky ingest job"
+    },
+    {
+      "added_by": "auto",
+      "closed": false,
+      "key": "ENG-106",
+      "reason": "revenue",
+      "state": "Todo",
+      "title": "Rate limiting for the Initech API"
+    }
   ]
 }

@@ -10,6 +10,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 import pytest
+from datetime import timedelta
 import yaml
 
 import context_seed as seed
@@ -19,6 +20,10 @@ GOLDEN = Path(__file__).parent / "fixtures" / "golden"
 CASES = {
     "radar": ["radar"],
     "radar_standup": ["radar", "--mode", "standup"],
+    "radar_check": ["radar", "--mode", "check"],
+    "radar_close": ["radar", "--mode", "close"],
+    "radar_review": ["radar", "--mode", "review"],
+    "backlog_review": ["backlog", "--mode", "review"],
     "backlog_triage": ["backlog", "--mode", "triage"],
     "backlog_health": ["backlog", "--mode", "health"],
     "backlog_plan": ["backlog", "--mode", "plan", "--capacity", "6"],
@@ -50,7 +55,17 @@ def seeded(tmp_path_factory):
     for key, factors in (("ENG-115", ("3", "3", "2", "3")), ("ENG-106", ("5", "4", "3", "4")),
                          ("ENG-114", ("1", "1", "1", "2"))):
         rc, _ = run(h.root, "backlog", "score", key, "--impact", factors[0], "--urgency", factors[1],
-                    "--alignment", factors[2], "--effort", factors[3], "--as-of", seed.AS_OF.isoformat())
+                    "--alignment", factors[2], "--effort", factors[3], "--as-of", seed.AS_OF.isoformat(),
+                    *(("--source", "gardener") if key == "ENG-115" else ()))
+        assert rc == 0
+    # Bookkeeping: a morning scan, then a watch-list entry and a gardener run after it.
+    morning = (seed.AS_OF - timedelta(minutes=30)).isoformat()
+    for args in (("radar", "record", "--mode", "scan", "--as-of", morning),
+                 ("backlog", "watch", "add", "ENG-107", "--hint", "9", "--reason", "flaky ingest keeps paging",
+                  "--as-of", morning),
+                 ("backlog", "run", "record", "--mode", "triage", "--processed", "3", "--model", "light",
+                  "--as-of", (seed.AS_OF - timedelta(minutes=20)).isoformat())):
+        rc, _ = run(h.root, *args)
         assert rc == 0
     return h
 

@@ -1,5 +1,49 @@
 {
   "as_of": "2026-03-11T15:00:00Z",
+  "bookkeeping": {
+    "last_runs": {
+      "health": null,
+      "plan": null,
+      "review": null,
+      "triage": {
+        "finished_at": "2026-03-11T14:40:00Z",
+        "id": "triage-20260311T144000Z",
+        "status": "ok"
+      }
+    },
+    "last_triage_run": {
+      "dry_run": false,
+      "finished_at": "2026-03-11T14:40:00Z",
+      "id": "triage-20260311T144000Z",
+      "local_date": "2026-03-11",
+      "status": "ok"
+    },
+    "ran_today": true,
+    "watch_list": [
+      {
+        "added_by": "manual",
+        "closed": false,
+        "key": "ENG-107",
+        "prune": false,
+        "radar_force": "risk",
+        "reason": "flaky ingest keeps paging",
+        "score_hint": 9,
+        "state": "In Progress",
+        "title": "Investigate flaky ingest job"
+      },
+      {
+        "added_by": "auto",
+        "closed": false,
+        "key": "ENG-106",
+        "prune": false,
+        "radar_force": "strategic",
+        "reason": "revenue",
+        "score_hint": 7,
+        "state": "Todo",
+        "title": "Rate limiting for the Initech API"
+      }
+    ]
+  },
   "freshness": [
     {
       "age_minutes": 60,

@@ -1,0 +1,452 @@
+{
+  "all_clear": false,
+  "as_of": "2026-03-11T15:00:00Z",
+  "baseline_scan": {
+    "id": "scan-20260311T143000Z",
+    "items": 13,
+    "ran_at": "2026-03-11T14:30:00Z"
+  },
+  "changes": {
+    "entered_top": [],
+    "gone": [],
+    "left_top": [],
+    "new": [
+      {
+        "kind": "watch",
+        "ref": "ENG-107",
+        "score": 9.0,
+        "tier": "strategic",
+        "title": "Investigate flaky ingest job"
+      }
+    ],
+    "tier_changed": []
+  },
+  "consume": {
+    "consumer": "radar",
+    "period": "2026-03-11"
+  },
+  "events": {
+    "chat": {
+      "available": true,
+      "channels": [
+        {
+          "channel": "team",
+          "human_since": 0,
+          "scope": "internal",
+          "total_since": 0
+        },
+        {
+          "channel": "triage",
+          "human_since": 0,
+          "scope": "cross-team",
+          "total_since": 0
+        },
+        {
+          "channel": "alerts",
+          "human_since": 0,
+          "scope": "members",
+          "total_since": 0
+        }
+      ],
+      "coverage_line": "Chat: 0/0 channels with new traffic",
+      "with_new_human_traffic": []
+    },
+    "merged": {
+      "available": true,
+      "items": []
+    },
+    "pages": {
+      "available": true,
+      "items": []
+    },
+    "since": "2026-03-11T14:30:00Z"
+  },
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "mode": "check",
+  "notes": [
+    {
+      "flag": "risk",
+      "id": "n-1c910d7ed3",
+      "text": "Vendor SDK is deprecated in April",
+      "ts": "2026-03-09T15:00:00Z"
+    },
+    {
+      "flag": "decision",
+      "id": "n-2bec88a55b",
+      "issues": [
+        "ENG-101"
+      ],
+      "people_raw": [
+        "alice"
+      ],
+      "person_ids": [
+        "alice"
+      ],
+      "text": "Ship CSV export behind a flag first",
+      "ts": "2026-03-09T16:00:00Z"
+    },
+    {
+      "flag": "signal",
+      "id": "n-19bf8d0901",
+      "issues": [
+        "ENG-112"
+      ],
+      "text": "Hooli asked about the export ETA",
+      "ts": "2026-03-10T17:00:00Z"
+    }
+  ],
+  "skill": "radar",
+  "staleness": {
+    "collectors": [
+      {
+        "age_minutes": 60,
+        "failed_units": [
+          "metric:api_5xx"
+        ],
+        "source": "datadog",
+        "stale": false,
+        "status": "partial"
+      },
+      {
+        "age_minutes": 60,
+        "source": "github",
+        "stale": false,
+        "status": "ok"
+      },
+      {
+        "age_minutes": 60,
+        "source": "linear",
+        "stale": false,
+        "status": "ok"
+      },
+      {
+        "age_minutes": 60,
+        "source": "pagerduty",
+        "stale": false,
+        "status": "ok"
+      },
+      {
+        "age_minutes": 60,
+        "source": "slack",
+        "stale": false,
+        "status": "ok"
+      }
+    ],
+    "gardener": {
+      "days_since": 0,
+      "dry_run": false,
+      "last_triage_run": "2026-03-11T14:40:00Z",
+      "ran_today": true
+    },
+    "last_radar_run": {
+      "mode": "scan",
+      "ran_at": "2026-03-11T14:30:00Z"
+    },
+    "needs_refresh": [],
+    "partial": [
+      "datadog"
+    ]
+  },
+  "tiers": {
+    "act_now": [
+      {
+        "dominant": "strategic",
+        "forces": {
+          "decay": 3,
+          "leverage": 1,
+          "risk": 3,
+          "strategic": 3,
+          "surprise": 0
+        },
+        "kind": "promise",
+        "owner": "carol",
+        "ref": "cmt-1",
+        "score": 10.0,
+        "tier": "act_now",
+        "tier_label": "Act now",
+        "title": "API v2 beta for Initech",
+        "why": "promised to Initech by 2026-03-06"
+      },
+      {
+        "dominant": "risk",
+        "forces": {
+          "decay": 3,
+          "leverage": 2,
+          "risk": 3,
+          "strategic": 2,
+          "surprise": 0
+        },
+        "kind": "delegation",
+        "ref": "d-01e6",
+        "score": 10.0,
+        "tier": "act_now",
+        "tier_label": "Act now",
+        "title": "bob: Write the ingest runbook",
+        "why": "overdue (-5d), activity none"
+      }
+    ],
+    "maintain": [
+      {
+        "dominant": "surprise",
+        "forces": {
+          "decay": 0,
+          "leverage": 0,
+          "risk": 1,
+          "strategic": 0,
+          "surprise": 3
+        },
+        "kind": "anomaly",
+        "ref": "api_p95_ms",
+        "score": 4.0,
+        "tier": "maintain",
+        "tier_label": "Maintain",
+        "title": "api_p95_ms",
+        "why": "api_p95_ms 320 ms vs baseline 201.875 ms \u00b1 7.0394 (mean_std, n=8): +16.8 deviations, past the 1.5 threshold"
+      },
+      {
+        "dominant": "surprise",
+        "forces": {
+          "decay": 0,
+          "leverage": 0,
+          "risk": 1,
+          "strategic": 0,
+          "surprise": 3
+        },
+        "kind": "anomaly",
+        "ref": "pages_7d",
+        "score": 4.0,
+        "tier": "maintain",
+        "tier_label": "Maintain",
+        "title": "pages_7d",
+        "why": "pages_7d 2 pages vs baseline 0.125 pages \u00b1 0.3536 (mean_std, n=8): +5.3 deviations, past the 1.5 threshold"
+      },
+      {
+        "dominant": "risk",
+        "forces": {
+          "decay": 1,
+          "leverage": 0,
+          "risk": 2,
+          "strategic": 0,
+          "surprise": 0
+        },
+        "kind": "monitor",
+        "ref": "API p95 latency",
+        "score": 3.0,
+        "tier": "maintain",
+        "tier_label": "Maintain",
+        "title": "API p95 latency",
+        "why": "monitor alert"
+      },
+      {
+        "dominant": "strategic",
+        "forces": {
+          "decay": 0,
+          "leverage": 0,
+          "risk": 1,
+          "strategic": 2,
+          "surprise": 0
+        },
+        "kind": "project",
+        "lead": "alice",
+        "ref": "Query Engine Migration",
+        "score": 3.0,
+        "tier": "maintain",
+        "tier_label": "Maintain",
+        "title": "Query Engine Migration",
+        "url": "https://tracker.example.com/p1",
+        "why": "amber: target in 10d at 60%"
+      }
+    ],
+    "noted": [
+      {
+        "dominant": "risk",
+        "forces": {
+          "decay": 1,
+          "leverage": 0,
+          "risk": 1,
+          "strategic": 0,
+          "surprise": 0
+        },
+        "kind": "monitor",
+        "ref": "Queue depth",
+        "score": 2.0,
+        "tier": "noted",
+        "tier_label": "Noted",
+        "title": "Queue depth",
+        "why": "monitor warn"
+      },
+      {
+        "dominant": "risk",
+        "forces": {
+          "decay": 1,
+          "leverage": 0,
+          "risk": 1,
+          "strategic": 0,
+          "surprise": 0
+        },
+        "kind": "delegation",
+        "ref": "d-c2c0",
+        "score": 2.0,
+        "tier": "noted",
+        "tier_label": "Noted",
+        "title": "alice: Share the cache warmup plan",
+        "why": "due_soon (+0d), activity in_progress"
+      }
+    ],
+    "strategic": [
+      {
+        "assignee": "bob",
+        "dominant": "strategic",
+        "forces": {
+          "decay": 3,
+          "leverage": 0,
+          "risk": 3,
+          "strategic": 3,
+          "surprise": 0
+        },
+        "kind": "watch",
+        "ref": "ENG-107",
+        "related": [],
+        "score": 9.0,
+        "state": "In Progress",
+        "tier": "strategic",
+        "tier_label": "Strategic",
+        "title": "Investigate flaky ingest job",
+        "url": "https://tracker.example.com/ENG-107",
+        "why": "watch list (manual): flaky ingest keeps paging"
+      },
+      {
+        "assignee": null,
+        "dominant": "strategic",
+        "forces": {
+          "decay": 2,
+          "leverage": 0,
+          "risk": 2,
+          "strategic": 3,
+          "surprise": 0
+        },
+        "kind": "commitment",
+        "must_start_by": "2026-03-13",
+        "ref": "ENG-106",
+        "score": 7.0,
+        "tier": "strategic",
+        "tier_label": "Strategic",
+        "title": "Rate limiting for the Initech API",
+        "why": "unassigned, start_soon"
+      },
+      {
+        "assignee": null,
+        "dominant": "strategic",
+        "forces": {
+          "decay": 3,
+          "leverage": 0,
+          "risk": 1,
+          "strategic": 3,
+          "surprise": 0
+        },
+        "kind": "watch",
+        "ref": "ENG-106",
+        "related": [],
+        "score": 7.0,
+        "state": "Todo",
+        "tier": "strategic",
+        "tier_label": "Strategic",
+        "title": "Rate limiting for the Initech API",
+        "url": "https://tracker.example.com/ENG-106",
+        "why": "watch list (auto): revenue"
+      },
+      {
+        "dominant": "strategic",
+        "forces": {
+          "decay": 2,
+          "leverage": 0,
+          "risk": 2,
+          "strategic": 3,
+          "surprise": 0
+        },
+        "kind": "project",
+        "lead": "carol",
+        "ref": "Public API v2",
+        "score": 7.0,
+        "tier": "strategic",
+        "tier_label": "Strategic",
+        "title": "Public API v2",
+        "url": "https://tracker.example.com/p2",
+        "why": "red: 5d past target at 40%"
+      },
+      {
+        "dominant": "risk",
+        "forces": {
+          "decay": 2,
+          "leverage": 0,
+          "risk": 3,
+          "strategic": 0,
+          "surprise": 1
+        },
+        "kind": "slo",
+        "ref": "API availability",
+        "score": 6.0,
+        "tier": "strategic",
+        "tier_label": "Strategic",
+        "title": "API availability",
+        "why": "error budget overspent (-5.0% left)"
+      },
+      {
+        "author": "alice",
+        "dominant": "leverage",
+        "forces": {
+          "decay": 2,
+          "leverage": 3,
+          "risk": 0,
+          "strategic": 1,
+          "surprise": 0
+        },
+        "kind": "review",
+        "ref": "api#41",
+        "score": 6.0,
+        "tier": "strategic",
+        "tier_label": "Strategic",
+        "title": "ENG-105 cache warmup",
+        "url": "https://git.example.com/acme/api/pull/41",
+        "why": "your review requested 51h ago"
+      }
+    ]
+  },
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1
+}

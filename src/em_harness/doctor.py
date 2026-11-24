@@ -32,6 +32,8 @@ SKILL_SOURCES: dict[str, tuple[str, ...]] = {
     "backlog-gardener": ("tracker",),
     "capacity-review": ("tracker",),
     "status-updates": ("tracker",),
+    "group-board": ("tracker",),
+    "implement-issues": ("tracker", "code"),
     "weekly-cadence": ("tracker", "code", "chat"),
     "weekly-win": ("tracker", "code", "observability"),
     "weekly-polish": ("chat",),
@@ -43,7 +45,6 @@ SKILL_SOURCES: dict[str, tuple[str, ...]] = {
     # names used by `emh context`
     "backlog": ("tracker",),
     "capacity": ("tracker", "paging"),
-    "group-board": ("tracker",),
     "ritual": ("tracker", "code", "chat"),
 }
 SECTIONS = ("tracker", "code", "chat", "paging", "observability")
