@@ -114,8 +114,13 @@ def test_parse_ts():
 
 @pytest.mark.parametrize("name", sorted(queries.QUERIES))
 def test_canonical_queries_run_on_empty_store(conn, name):
-    params = {n: (T0 if n == "since" else "x") for n in queries.QUERIES[name][1]}
-    assert queries.run(conn, name, **params) == []
+    defaults = {"since": T0, "as_of": T0, "days": 3}
+    params = {n: defaults.get(n, "x") for n in queries.QUERIES[name][1]}
+    rows = queries.run(conn, name, **params)
+    if name == "pages_summary_since":  # an aggregate: one row of zeros
+        assert rows[0]["pages"] == 0
+    else:
+        assert rows == []
 
 
 def test_query_reports_missing_params(conn):

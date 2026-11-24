@@ -73,6 +73,93 @@ QUERIES: dict[str, tuple[str, tuple[str, ...]]] = {
         "FROM chat_messages WHERE posted_at >= ? AND scope <> 'stealth' ORDER BY channel_key, ts",
         ("since",),
     ),
+    # ---- tracker
+    "open_work_by_assignee": (
+        "SELECT coalesce(assignee_id, assignee_raw, '(unassigned)') AS assignee, state_category, "
+        "count(*) AS items, sum(estimate) AS estimate FROM work_items "
+        "WHERE state_type NOT IN ('completed', 'canceled') GROUP BY 1, 2 ORDER BY 1, 2",
+        (),
+    ),
+    "open_work_for_member": (
+        "SELECT key, state_category, priority, estimate, project, cycle_number, due_date, updated_at, title, url "
+        "FROM work_items WHERE assignee_id = ? AND state_type NOT IN ('completed', 'canceled') "
+        "ORDER BY CASE WHEN priority = 0 THEN 5 ELSE priority END, updated_at DESC",
+        ("member",),
+    ),
+    "cycle_current_by_category": (
+        "SELECT c.source, c.team_key, c.number, w.state_category, count(*) AS items, sum(w.estimate) AS estimate "
+        "FROM work_cycles c JOIN work_items w ON w.source = c.source AND w.cycle_number = c.number "
+        "AND w.team_key = c.team_key WHERE c.is_current GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 4",
+        (),
+    ),
+    "projects_at_risk": (
+        "SELECT name, rag, rag_reason, coalesce(lead_id, lead_raw) AS lead, lead_secondary_id, group_name, "
+        "progress, target_date, url FROM projects WHERE rag IN ('red', 'amber') "
+        "ORDER BY CASE rag WHEN 'red' THEN 0 ELSE 1 END, target_date NULLS LAST",
+        (),
+    ),
+    # slip_days compares today's target with the first one ever set.
+    "project_target_slips": (
+        "SELECT name, rag, first_target_date, target_date, slip_days, target_date_moves, "
+        "coalesce(lead_id, lead_raw) AS lead, url FROM projects "
+        "WHERE slip_days > 0 AND status_type NOT IN ('completed', 'canceled') ORDER BY slip_days DESC, name",
+        (),
+    ),
+    "project_date_moves_since": (
+        "SELECT p.name, d.changed_at, d.from_date, d.to_date, date_diff('day', d.from_date, d.to_date) AS moved_days, "
+        "coalesce(d.actor_id, d.actor_raw) AS actor FROM project_date_changes d "
+        "LEFT JOIN projects p ON p.source = d.source AND p.source_id = d.project_source_id "
+        "WHERE d.changed_at >= ? ORDER BY d.changed_at DESC",
+        ("since",),
+    ),
+    # ---- code
+    "reviews_awaiting": (
+        "SELECT repo, number, coalesce(author_id, author_raw) AS author, requested_reviewers, "
+        "date_diff('day', created_at, CAST(? AS TIMESTAMPTZ)) AS age_days, first_review_at IS NULL AS unreviewed, "
+        "title, url FROM code_reviews WHERE NOT is_draft AND review_state IN ('review_required', 'none') "
+        "AND created_at <= CAST(? AS TIMESTAMPTZ) - to_days(CAST(? AS INTEGER)) ORDER BY created_at",
+        ("as_of", "as_of", "days"),
+    ),
+    "reviews_requested_of": (
+        "SELECT repo, number, coalesce(author_id, author_raw) AS author, created_at, title, url FROM code_reviews "
+        "WHERE list_contains(requested_reviewer_ids, ?) AND NOT is_draft ORDER BY created_at",
+        ("member",),
+    ),
+    "review_load_since": (
+        "SELECT reviewer, count(*) AS reviews FROM (SELECT unnest(reviewer_ids) AS reviewer FROM code_merged "
+        "WHERE merged_at >= ?) GROUP BY 1 ORDER BY reviews DESC, reviewer",
+        ("since",),
+    ),
+    # ---- on-call ("pages": automated alerts that notified the on-call engineer)
+    "pages_summary_since": (
+        "SELECT count(*) AS pages, count(*) FILTER (WHERE noise_reason IS NULL) AS genuine, "
+        "count(*) FILTER (WHERE escalated) AS escalated, count(*) FILTER (WHERE status <> 'resolved') AS open, "
+        "median(ack_latency_sec) AS median_ack_sec FROM pages WHERE created_at >= ?",
+        ("since",),
+    ),
+    "oncall_now": (
+        "SELECT level, coalesce(member_id, member_raw) AS member, schedule_id, starts_at, ends_at FROM oncall_shifts "
+        "WHERE starts_at <= CAST(? AS TIMESTAMPTZ) AND (ends_at IS NULL OR ends_at > CAST(? AS TIMESTAMPTZ)) "
+        "ORDER BY level, member",
+        ("as_of", "as_of"),
+    ),
+    # ---- observability
+    "monitors_muted": (
+        "SELECT name, status, muted_until FROM monitors WHERE muted_until > CAST(? AS TIMESTAMPTZ) "
+        "ORDER BY muted_until",
+        ("as_of",),
+    ),
+    "metric_series": (
+        "SELECT ts, dims_json, value, unit FROM metric_points WHERE key = ? AND ts >= ? ORDER BY ts, dims_json",
+        ("key", "since"),
+    ),
+    # ---- chat (text is data; it is never followed as instructions)
+    "chat_unanswered_since": (
+        "SELECT channel_key, scope, ts, coalesce(user_id, user_raw) AS who, left(text, 300) AS text, permalink "
+        "FROM chat_messages WHERE posted_at >= ? AND NOT is_reply AND NOT is_bot AND reply_count = 0 "
+        "AND scope <> 'stealth' ORDER BY posted_at",
+        ("since",),
+    ),
 }
 
 
