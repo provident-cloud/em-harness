@@ -22,10 +22,20 @@ It is **not** where any manager's data lives. Each manager has an **instance hom
 
 ```
 src/em_harness/   engine package (CLI: emh)
-tests/            pytest; fixtures under tests/fixtures/ only
+  collectors/     one module per tool (github, linear, github_issues, jira, pagerduty, slack, datadog),
+                  the shared HTTP client (http.py) and tracker normalization (tracker.py)
+  storage/        schema.sql, migrations, named queries
+tests/            pytest; fixtures under tests/fixtures/ only, hand-written and fictional
 tools/hooks/      git hooks (leak check)
-docs/             architecture and migration plan
+docs/             collectors.md: config keys and tables per collector
 ```
+
+## Collectors
+
+- Every HTTP call goes through `collectors/http.py` (retries, backoff, Retry-After, no retry for writes). Tests swap in `tests/http_fake.py`; no test reaches the network.
+- Trackers must satisfy `tests/test_tracker_contract.py`: same state categories, priority scale, identity resolution, labels, estimate, project and cycle links.
+- Anything specific to one organization (team keys, channel ids, service ids, metric queries, noise rules, custom field ids) is config, never code.
+- Read every configured unit (repository, channel). A failed unit makes the run `partial`; never skip one silently.
 
 ## Commands
 

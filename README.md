@@ -2,7 +2,19 @@
 
 An engine for an engineering manager's assistant. It collects what the team's tools already know (tickets, pull requests, chat, alerts, on-call), keeps a local store and a typed set of beliefs, and gives any agent harness a small, accurate context to write briefs, meeting agendas and weekly updates from.
 
-**Status:** early. The instance-home split, leak guard, typed config, credential resolution, identity mapping, the DuckDB store and the collector framework exist. Concrete collectors, the belief store and skills are being built.
+**Status:** early. The instance-home split, leak guard, typed config, credential resolution, identity mapping, the DuckDB store, the collector framework and the collectors below exist. The belief store and skills are being built.
+
+## Collectors
+
+| source | kinds | fills |
+| --- | --- | --- |
+| code host | GitHub | open pull requests with review state and reviewers; merged pull requests |
+| tracker | Linear, GitHub Issues, Jira | work items, cycles or sprints, projects with derived red/amber/green, milestones, target-date moves |
+| paging | PagerDuty | pages with acknowledgement and escalation detail; on-call shifts |
+| chat | Slack | messages and thread replies from every configured channel, tagged with the channel's scope |
+| observability | Datadog | monitors, SLO error budgets, configured metric series |
+
+All three trackers produce the same canonical rows, checked by one contract test. See [docs/collectors.md](docs/collectors.md) for each collector's config keys and tables.
 
 ## Design in one paragraph
 
