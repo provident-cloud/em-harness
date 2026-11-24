@@ -337,7 +337,7 @@
         "priority": 3,
         "proposal": {
           "reasons": [
-            "in backlog 131d, unassigned, untouched 101d"
+            "in backlog 130d, unassigned, untouched 100d"
           ],
           "requires": [
             "comments_read_live",

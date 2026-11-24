@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import Any, Iterable
 
 from ..config.schema import BacklogScoring, Lane, Stakeholders, Triage
@@ -224,7 +224,11 @@ def route(item: dict[str, Any], *, today: date, triage: Triage, labels: dict[str
 def _as_date(v: Any) -> date | None:
     if v is None:
         return None
-    return v.date() if hasattr(v, "date") and callable(v.date) else v
+    if isinstance(v, datetime):
+        # The store hands back aware datetimes in the machine's zone; normalize so
+        # day counts do not depend on where the code runs.
+        return (v.astimezone(timezone.utc) if v.tzinfo else v).date()
+    return v
 
 
 # --------------------------------------------------------------------------- plan
