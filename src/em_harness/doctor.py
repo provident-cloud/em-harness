@@ -17,7 +17,8 @@ from typing import Callable, Literal
 
 from . import config as configmod
 from . import secrets as secretsmod
-from .collectors import registry
+from .collectors import CollectorContext, registry
+from .identity import Identity
 from .home import Home
 from .storage import db
 
@@ -67,9 +68,14 @@ def run(home: Home, skill: str | None = None,
         if s not in configured and skill:
             checks.append(Check(f"source {s}", "warn", f"not configured; {skill} skips what needs it"))
 
-    # Credentials.
+    # Credentials: what the config names, plus any a collector falls back to
+    # (e.g. the local gh login when no code-host credential is configured).
+    ctx = CollectorContext(home=home, config=cfg, identity=Identity(cfg.harness))
     for s in sections:
         refs = configmod.secret_refs(configured[s], f"sources.{s}")
+        for cls, settings in registry.enabled(cfg):
+            if cls.section == s:
+                refs += [r for r in cls(ctx, settings).credential_refs() if r not in refs]
         if not refs:
             checks.append(Check(f"credentials {s}", "ok", "none configured (tool's own login)"))
         for path, ref in refs:
