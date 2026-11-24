@@ -44,3 +44,28 @@ def test_init_refuses_home_inside_a_repo(tmp_path):
     with pytest.raises(home.HomeInsideRepo):
         home.init(h)
     assert not h.root.exists()
+
+
+def test_pointer_file_used_when_env_unset(tmp_path, monkeypatch):
+    monkeypatch.delenv(home.ENV_VAR, raising=False)
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    assert home.read_pointer() is None
+    p = home.write_pointer(tmp_path / "chosen")
+    assert p == home.pointer_file() and p.read_text().strip() == str(tmp_path / "chosen")
+    assert home.resolve().root == (tmp_path / "chosen").resolve()
+    monkeypatch.setenv(home.ENV_VAR, str(tmp_path / "env"))
+    assert home.resolve().root == (tmp_path / "env").resolve()
+    monkeypatch.delenv(home.ENV_VAR)
+    assert home.clear_pointer() and not home.clear_pointer()
+    assert home.resolve().root == (tmp_path / "data" / "em-harness").resolve()
+
+
+def test_pointer_file_honors_xdg_config_home(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
+    assert home.pointer_file() == tmp_path / "cfg" / "em-harness" / "home"
+
+
+def test_synced_folder_lives_in_home():
+    from pathlib import Path
+    assert home.synced_folder(Path("/x/Dropbox (Acme)/notes")) == "Dropbox (Acme)"
+    assert home.synced_folder(Path("/x/projects/notes")) is None

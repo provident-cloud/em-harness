@@ -23,30 +23,17 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
-from .home import Home, enclosing_git_repo
+from .home import Home, enclosing_git_repo, synced_folder
 
 MANIFEST = "backup.json"
 PARTS = ("config", "store", "data", "private")
 DERIVED = ("search-index",)          # under data/, rebuilt on demand
 SNAPSHOT_NAME = re.compile(r"^\d{8}-\d{6}(-\d+)?$")
 
-_SYNC_PREFIXES = ("dropbox", "onedrive", "google drive", "googledrive")
-_SYNC_NAMES = {"my drive", "shared drives", "mobile documents", "com~apple~clouddocs", "icloud drive",
-               "cloudstorage", "box", "box sync", "pcloud drive", "sync"}
 
 
 class BackupError(RuntimeError):
     pass
-
-
-def synced_folder(path: Path) -> str | None:
-    """The path component that looks like a cloud-sync root, if any. A heuristic:
-    it knows the usual folder names, not every client."""
-    for part in Path(path).expanduser().resolve().parts:
-        low = part.lower()
-        if low.startswith(_SYNC_PREFIXES) or low in _SYNC_NAMES:
-            return part
-    return None
 
 
 def sync_warnings(home: Home, dest: Path | None = None) -> list[str]:
