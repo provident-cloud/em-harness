@@ -223,3 +223,12 @@ publish:
   targets:
     - {key: digest, kind: chat, channel_key: team}
     - {key: blog, kind: file, path: notes/weekly}
+
+# Optional semantic index (`emh search`). The file store needs nothing extra; the
+# chroma store needs `pip install 'em-harness[search]'`. Embeddings come from a
+# local Ollama server.
+search:
+  embedder: ollama
+  model: nomic-embed-text
+  url: http://localhost:11434
+  store: auto

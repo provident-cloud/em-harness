@@ -1,6 +1,9 @@
 # repos.yaml: which local checkout a tracker item belongs to.
 # Resolution order: match_labels, then match_projects (glob), then default_for_team.
 # First match wins; with no match and no default, the skill asks.
+# `emh repo match ENG-123` applies these rules; `emh worktree plan ENG-123` prints the
+# branch (<fix|feat|ops|chore>/<KEY>-<slug>) and a worktree under <path>.worktrees/
+# unless worktree_root is set. base_branch defaults to main.
 
 repos:
   api:
@@ -10,6 +13,7 @@ repos:
     default_for_team: ENG
   web:
     path: ~/src/acme/web
+    base_branch: develop
     match_labels: [frontend]
   ingest:
     path: ~/src/acme/ingest

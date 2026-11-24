@@ -16,6 +16,15 @@ An engine for an engineering manager's assistant. It collects what the team's to
 
 All three trackers produce the same canonical rows, checked by one contract test. See [docs/collectors.md](docs/collectors.md) for each collector's config keys and tables.
 
+## Extras
+
+| command | what it does |
+| --- | --- |
+| `emh board [--group G] [--by group\|owner\|rag] [--accuracy] [--format table\|md\|json]` | project board from the store: RAG, owner, % complete, original vs current target and slip, next milestone, open items; optional estimate-accuracy baseline |
+| `emh backup [--to DIR] [--keep N]`, `emh backup list`, `emh backup restore <snapshot> --into <home> [--force]` | owner-only snapshots of config, store (copied under the write lock), notes and private files; warns when a path is inside a cloud-synced folder |
+| `emh repo match <KEY>` / `emh worktree plan <KEY>` | which local checkout an item belongs to (repos.yaml: labels, then project, then team) and the branch name, worktree path and git command for it, printed and never run |
+| `emh search index\|query\|status` | optional semantic index over notes, delegations, beliefs, weekly snapshots, briefs and reports; 1:1 notes only with `--include-private`. See [docs/search.md](docs/search.md) |
+
 ## Design in one paragraph
 
 Code in this repo, data in an instance home. Facts come from collectors into DuckDB; beliefs are typed rows with a source and an expiry instead of a free-form JSON file; scores and anomalies are computed in tested code; skills are thin and call the `emh` CLI; an MCP server is a pass-through over the same CLI. Anything that writes to an external system is a proposal a human approves.

@@ -30,9 +30,10 @@ src/em_harness/   engine package (CLI: emh)
   scoring/        backlog, radar forces, anomaly baselines, capacity, flow, weekly arithmetic
   context/        `emh context <skill>` builders, one per skill, plus a Markdown renderer
   commands/       subcommand groups registered by cli.py
+  search/         optional semantic index: loaders, embedder and vector-store interfaces
 tests/            pytest; fixtures under tests/fixtures/ only, hand-written and fictional
 tools/hooks/      git hooks (leak check)
-docs/             collectors.md: config keys and tables per collector
+docs/             collectors.md: config keys and tables per collector; search.md: the search extra
                   context.md: context documents, notes, beliefs, delegations, snapshots
 ```
 
@@ -64,6 +65,11 @@ emh 1on1 note add|list|latest
 emh snapshot save|show|compare|set
 emh backlog score <KEY> --impact --urgency --alignment --effort
 emh context <skill> [--mode] [--week] [--member] [--group] [--capacity] [--format md|json]
+emh board [--group G] [--by group|owner|rag] [--accuracy] [--format table|md|json]
+emh backup [--to DIR] [--keep N] | emh backup list | emh backup restore <snapshot> --into <home> [--force]
+emh repo match <KEY> [--labels a,b] [--project P] [--json]   # exit 3 = no match
+emh worktree plan <KEY> [--repo R] [--type fix|feat|ops|chore] [--json]   # prints, never runs git
+emh search index [--rebuild] [--since 14d] [--include-private] | query "<text>" [--k] [--kind] [--json] | status
 ```
 
 Config lives in `<home>/config/`: `harness.yaml` (required), `groups.yaml`, `repos.yaml`. Fictional examples are in `src/em_harness/examples/config/`. Credentials in config are references (`env:`, `cmd:`, `op://`, `keychain:`), never values.
