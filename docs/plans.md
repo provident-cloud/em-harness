@@ -67,6 +67,7 @@ emh status-updates draft [--ttl 7d] [--json]
 | `create_issue` | team, repository or project key | `title`, *`body labels priority assignee state project milestone due_date`* |
 | `project_update` | project name | `body`, *`health target_date`* |
 | `initiative_update` | initiative name or URL | `body`, *`health`* |
+| `chat_canvas` | chat channel key | `title`, `body` (Markdown; written by `emh publish --to slack-canvas`, sent by the chat writer) |
 
 Preconditions are checked against the live issue just before the write:
 `state_category_in`, `labels_include`, `labels_exclude`.

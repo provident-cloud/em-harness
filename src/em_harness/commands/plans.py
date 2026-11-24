@@ -23,6 +23,32 @@ def make_writer(args: argparse.Namespace, cfg, *, dry_run: bool = False):
     return open_writer(ctx, dry_run=dry_run)
 
 
+def make_chat_writer(args: argparse.Namespace, cfg, *, dry_run: bool = False):
+    """The chat writer for `chat_canvas` items. Tests replace this."""
+    from .. import secrets
+    from ..collectors.http import HttpClient
+    from ..publish import CHAT_API, CanvasWriter
+    from ..trackers import TrackerWriteError
+
+    chat = cfg.harness.sources.chat
+    if chat is None or not chat.credential:
+        raise TrackerWriteError("chat_canvas needs sources.chat with a credential")
+    token = secrets.resolve(chat.credential, label="sources.chat.credential")
+    return CanvasWriter(HttpClient(CHAT_API, headers={"Authorization": f"Bearer {token}"}), cfg=cfg,
+                        dry_run=dry_run)
+
+
+def writer_for(plan: dict[str, Any], args: argparse.Namespace, cfg, *, dry_run: bool = False):
+    """The tracker writer, the chat writer, or both, for the actions this plan holds."""
+    from ..publish import CHAT_ACTIONS, RoutingWriter
+
+    actions = {it["action"] for it in plan["items"]}
+    if not actions & CHAT_ACTIONS:
+        return make_writer(args, cfg, dry_run=dry_run)
+    tracker = make_writer(args, cfg, dry_run=dry_run) if actions - CHAT_ACTIONS else None
+    return RoutingWriter(tracker, make_chat_writer(args, cfg, dry_run=dry_run))
+
+
 def parse_ttl(text: str):
     from datetime import timedelta
     units = {"d": "days", "h": "hours", "w": "weeks"}
@@ -209,7 +235,7 @@ def cmd_apply(args: argparse.Namespace) -> int:
     su = cfg.harness.cadence.status_updates
     h = homemod.resolve(args.home)
     try:
-        writer = make_writer(args, cfg, dry_run=args.dry_run)
+        writer = writer_for(plan, args, cfg, dry_run=args.dry_run)
         outcomes = applymod.apply(plan, None if args.dry_run else path, writer, now=parse_as_of(args.as_of),
                                   dry_run=args.dry_run, only=args.items,
                                   include_unapproved=args.include_unapproved,
