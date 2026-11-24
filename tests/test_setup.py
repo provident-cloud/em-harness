@@ -339,3 +339,31 @@ def test_self_update_outside_a_clone(monkeypatch):
     msgs = []
     assert setupmod.self_update(env(run=run), out=msgs.append) == 1
     assert "not an editable install" in msgs[0] and run.calls == []
+
+
+# ---------------------------------------------------------------------- hooks
+
+
+def test_hook_python_order(tmp_path):
+    finder = REPO / "tools" / "hooks" / "find-python"
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    base = {"PATH": f"{bin_}:/usr/bin:/bin", "HOME": str(tmp_path)}
+
+    def pick():
+        return subprocess.run(["sh", str(finder), str(tmp_path)], env=base, capture_output=True,
+                              text=True, check=True).stdout.strip()
+
+    assert pick() == "python3"
+    interp = tmp_path / "toolenv" / "python"
+    interp.parent.mkdir()
+    interp.write_text("")
+    interp.chmod(0o755)
+    (bin_ / "emh").write_text(f"#!{interp}\nimport sys\n")
+    (bin_ / "emh").chmod(0o755)
+    assert pick() == str(interp)
+    venv = tmp_path / ".venv" / "bin" / "python"
+    venv.parent.mkdir(parents=True)
+    venv.write_text("")
+    venv.chmod(0o755)
+    assert pick() == str(venv)

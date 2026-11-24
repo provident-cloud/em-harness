@@ -1,0 +1,24 @@
+#!/bin/sh
+# Prints the Python the hooks should use: one that has the engine's dependencies.
+# Order: the clone's dev venv, then the interpreter behind `emh` (the uv tool
+# environment bootstrap.sh installs), then python3.
+root=${1:-$(git rev-parse --show-toplevel)}
+if [ -x "$root/.venv/bin/python" ]; then
+  echo "$root/.venv/bin/python"
+  exit 0
+fi
+emh=$(command -v emh 2>/dev/null || true)
+if [ -n "$emh" ]; then
+  line=$(head -n 1 "$emh" 2>/dev/null || true)
+  case $line in
+    '#!'*)
+      interp=${line#??}
+      interp=${interp%% *}
+      if [ -x "$interp" ]; then
+        echo "$interp"
+        exit 0
+      fi
+      ;;
+  esac
+fi
+echo python3
