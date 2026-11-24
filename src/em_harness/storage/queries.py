@@ -112,6 +112,36 @@ QUERIES: dict[str, tuple[str, tuple[str, ...]]] = {
         "WHERE d.changed_at >= ? ORDER BY d.changed_at DESC",
         ("since",),
     ),
+    # Project board: open items come from the stored work items when any link to
+    # the project, else from the tracker's own count.
+    "project_board": (
+        "SELECT p.source, p.source_id, p.group_name, p.rag, p.rag_reason, p.name, "
+        "coalesce(p.lead_id, p.lead_raw) AS owner, p.lead_secondary_id AS secondary, p.status, p.status_type, "
+        "p.progress, p.start_date, p.first_target_date, p.target_date, p.slip_days, p.target_date_moves, "
+        "coalesce(w.open_items, p.issues_open) AS open_items, p.issues_total, p.url FROM projects p "
+        "LEFT JOIN (SELECT source, project_id, count(*) AS open_items FROM work_items "
+        "WHERE state_type NOT IN ('completed', 'canceled') AND project_id IS NOT NULL GROUP BY 1, 2) w "
+        "ON w.source = p.source AND w.project_id = p.source_id "
+        "WHERE CAST(? AS BOOLEAN) OR coalesce(p.status_type, '') NOT IN ('completed', 'canceled') "
+        "ORDER BY CASE p.rag WHEN 'red' THEN 0 WHEN 'amber' THEN 1 WHEN 'green' THEN 2 ELSE 3 END, "
+        "p.target_date NULLS LAST, p.name",
+        ("include_closed",),
+    ),
+    # The earliest milestone per project that still has work left.
+    "project_next_milestones": (
+        "SELECT source, project_source_id, name, target_date, issues_open, issues_total FROM project_milestones "
+        "WHERE coalesce(issues_total, 0) = 0 OR coalesce(issues_done, 0) < issues_total "
+        "QUALIFY row_number() OVER (PARTITION BY source, project_source_id "
+        "ORDER BY target_date NULLS LAST, sort_order NULLS LAST, name) = 1",
+        (),
+    ),
+    # accuracy_days = completion date - first target date; positive means late.
+    "project_estimate_accuracy": (
+        "SELECT coalesce(lead_id, lead_raw) AS owner, name, first_target_date, "
+        "CAST(completed_at AS DATE) AS completed_on, accuracy_days, target_date_moves FROM projects "
+        "WHERE accuracy_days IS NOT NULL ORDER BY accuracy_days DESC, name",
+        (),
+    ),
     # ---- code
     "reviews_awaiting": (
         "SELECT repo, number, coalesce(author_id, author_raw) AS author, requested_reviewers, "
