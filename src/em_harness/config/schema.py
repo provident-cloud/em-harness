@@ -313,6 +313,21 @@ class Triage:
     needs_info_auto_close_days: int = 14
     stale_threshold_days: int = 28
     auto_close_review_threshold_days: int = 84
+    # Completeness: dimensions an item of each class must pass to be ready.
+    # Dimensions: problem, impact, end_state, context, reproduction.
+    required_dimensions: dict[str, list[str]] = field(default_factory=lambda: {
+        "bug": ["problem", "impact", "end_state", "context", "reproduction"],
+        "feature": ["problem", "impact", "end_state", "context"],
+        "tech_debt": ["problem", "end_state", "context"],
+        "operational": ["problem", "end_state", "context"],
+    })
+    partial_pass_min: int = 3      # passing this many dimensions makes a near miss, not a rewrite
+
+    def validate(self, path: str, errors: Errors) -> None:
+        known = {"problem", "impact", "end_state", "context", "reproduction"}
+        for cls, dims in self.required_dimensions.items():
+            for d in sorted(set(dims) - known):
+                errors.add(_join(_join(path, "required_dimensions"), cls), f"unknown dimension '{d}'")
 
 
 @dataclass(kw_only=True)
@@ -329,6 +344,11 @@ def _default_backlog_weights() -> dict[str, float]:
 class BacklogScoring:
     weights: dict[str, float] = field(default_factory=_default_backlog_weights)
     decay: list[DecayStep] = field(default_factory=list)
+    watch_score_threshold: float = 5.0   # a top-tier bug scoring at least this joins the watch list
+    agent_ready_effort_delta: int = -1   # effort change for an agent-ready item (floor 1)
+    revenue_bonus: int = 2               # impact added for a revenue or data-loss signal (cap 5)
+    # Effort factor (1-5) -> working days, for plan-mode capacity accounting.
+    effort_days: dict[str, float] = field(default_factory=lambda: {"1": 0.5, "2": 1.5, "3": 4.0, "4": 7.5, "5": 15.0})
 
     def validate(self, path: str, errors: Errors) -> None:
         days = [s.max_days for s in self.decay]
@@ -383,9 +403,113 @@ class RadarScoring:
 
 
 @dataclass(kw_only=True)
+class AnomalyKey:
+    direction: Literal["up", "down", "both"] = "both"
+    threshold: float | None = None
+
+
+@dataclass(kw_only=True)
+class AnomalyScoring:
+    """Rolling baselines: the last `window` observations before the one checked."""
+    method: Literal["mean_std", "median_mad"] = "mean_std"
+    window: int = 8
+    min_samples: int = 4
+    threshold: float = 1.5           # deviations (stdev or scaled MAD) that count as unusual
+    drift_points: int = 3            # this many consecutive rises is a drift, even inside the band
+    keys: dict[str, AnomalyKey] = field(default_factory=dict)
+
+
+@dataclass(kw_only=True)
+class FlowScoring:
+    window_days: int = 28
+    wip_limit: int = 3               # more than this in progress per person is over the limit
+    stale_wip_days: int = 7
+    cycle_time_target_days: float = 7
+    cycle_time_critical_days: float = 14
+    critical_over_limit: int = 3
+    critical_stale_wip: int = 3
+    age_buckets: list[int] = field(default_factory=lambda: [7, 14, 28, 56])
+    exclude_labels: list[str] = field(default_factory=list)  # routed lanes outside team flow
+
+
+@dataclass(kw_only=True)
+class CapacityScoring:
+    horizon_weeks: int = 2
+    oncall_tax_weeks: float = 0.5
+    over_wip_threshold: int = 4
+    over_wip_penalty_weeks: float = 1.0
+    interrupt_buffer_pct: float = 0.2
+    big_rock_share: float = 0.5
+    excluded_members: list[str] = field(default_factory=list)  # e.g. on loan to another team
+    decision_queue_max: int = 8
+    pull_list_max: int = 10
+
+
+@dataclass(kw_only=True)
+class MemberScoring:
+    """One-on-one prep thresholds. Every comparison is strictly greater than."""
+    window_days: int = 14
+    cross_stack_days: int = 7
+    cross_stack_repos: int = 3
+    large_change_lines: int = 1000
+    high_wip: int = 4
+    changes_requested_days: int = 14
+    stale_draft_days: int = 21
+    ancient_change_days: int = 90
+    false_wip_days: int = 21
+    stale_ready_days: int = 7
+    ready_states: list[str] = field(default_factory=list)   # state names meaning "waiting to release"
+    fix_keywords: list[str] = field(default_factory=lambda: ["fix", "bug", "security", "hotfix"])
+
+
+@dataclass(kw_only=True)
+class RadarPatterns:
+    silent_working_days: int = 2
+    review_wait_hours: int = 48
+    stale_change_days: int = 14
+    mute_expiry_hours: int = 24
+    escalations_per_primary: int = 2
+    commitment_window_days: int = 14
+    unverified_after_days: int = 7
+
+
+@dataclass(kw_only=True)
+class WeeklyScoring:
+    max_themes: int = 4
+    low_velocity_items: int = 10
+    exclude_labels: list[str] = field(default_factory=list)   # counted on their own line, not in totals
+    category_labels: dict[str, str] = field(default_factory=dict)  # label -> feat|fix|chore|refactor|perf|test
+
+
+@dataclass(kw_only=True)
+class WinScoring:
+    lookback_days: int = 60
+    ledger_expiry_days: int = 90
+    savings_to_revenue_multiplier: float = 10
+    max_nominations: int = 2
+
+
+@dataclass(kw_only=True)
+class RitualScoring:
+    could_slip_age_days: int = 14
+    change_stall_days: int = 2
+    project_update_stale_days: int = 7
+    scope_states: list[str] = field(default_factory=lambda: ["scop"])  # substrings of a scoping state
+    scope_labels: list[str] = field(default_factory=lambda: ["spec", "scope"])
+
+
+@dataclass(kw_only=True)
 class Scoring:
     backlog: BacklogScoring = field(default_factory=BacklogScoring)
     radar: RadarScoring = field(default_factory=RadarScoring)
+    patterns: RadarPatterns = field(default_factory=RadarPatterns)
+    anomaly: AnomalyScoring = field(default_factory=AnomalyScoring)
+    flow: FlowScoring = field(default_factory=FlowScoring)
+    capacity: CapacityScoring = field(default_factory=CapacityScoring)
+    member: MemberScoring = field(default_factory=MemberScoring)
+    weekly: WeeklyScoring = field(default_factory=WeeklyScoring)
+    win: WinScoring = field(default_factory=WinScoring)
+    rituals: RitualScoring = field(default_factory=RitualScoring)
 
 
 @dataclass(kw_only=True)
