@@ -25,9 +25,12 @@ def op(name):
 
 PROJECTS = [
     # name, status_type, rag, lead_id, target, progress, last_update_at
-    ("Search Revamp", "started", "amber", "alice", date(2026, 4, 1), 0.4, datetime(2026, 3, 3, tzinfo=timezone.utc)),
+    # Health is recomputed at draft time: Search Revamp's lead reported it at risk
+    # (target far out, so the result does not depend on the day the test runs);
+    # Billing Sync has no status, so the stored RAG (none) is the fallback.
+    ("Search Revamp", "started", "amber", "alice", date(2099, 4, 1), 0.4, datetime(2026, 3, 3, tzinfo=timezone.utc)),
     ("Export API", "started", "green", "bob", date(2026, 3, 20), 1.0, datetime(2026, 3, 3, tzinfo=timezone.utc)),
-    ("Billing Sync", "started", None, "carol", date(2026, 5, 1), 0.2, None),
+    ("Billing Sync", None, None, "carol", date(2026, 5, 1), 0.2, None),
     ("Partner Portal", "started", "red", None, date(2026, 3, 15), 0.1, None),
     ("Shared Infra", "started", "green", None, date(2026, 6, 1), 0.3, None),
     ("Skunkworks", "started", "green", "alice", date(2026, 6, 1), 0.1, None),
@@ -50,6 +53,8 @@ def env(example_home, example_raw, monkeypatch):
         conn.execute("INSERT INTO projects (source, source_id, name, status_type, rag, rag_reason, lead_id, "
                      "target_date, progress, last_update_at) VALUES ('linear', ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                      [name.lower(), name, st, rag, f"{rag} because", lead, target, prog, upd])
+    conn.execute("UPDATE projects SET health = 'at_risk', health_updated_at = ? WHERE name = 'Search Revamp'",
+                 [datetime(2026, 3, 3, tzinfo=timezone.utc)])
     conn.close()
     cfg = config.load(h.config)
     fake = FakeTransport()
@@ -97,7 +102,9 @@ def test_draft_builds_items_from_the_store(env, capsys):
     plan = planmod.load(out["path"])
     assert all(planmod.untrusted(i) for i in plan["items"])
     search = next(i for i in plan["items"] if i["target"] == "Search Revamp")
-    assert search["evidence"]["target_date"] == "2026-04-01" and search["evidence"]["rag"] == "amber"
+    assert search["evidence"]["target_date"] == "2099-04-01" and search["evidence"]["rag"] == "amber"
+    assert search["evidence"]["rag_now"] == {"rag": "amber", "reason": "lead reported at risk", "basis": "derived"}
+    assert next(i for i in plan["items"] if i["target"] == "Export API")["evidence"]["rag_now"]["basis"] == "derived"
 
 
 def _drafted(home, capsys):

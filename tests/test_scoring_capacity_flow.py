@@ -139,3 +139,16 @@ def test_flow_boundaries():
     assert flow.health(exactly, as_of=AS_OF, cfg=FlowScoring())["flow"]["stale_wip_count"] == 1
     three = [_i(f"ENG-{n}", "started") for n in range(3)]
     assert flow.health(three, as_of=AS_OF, cfg=FlowScoring())["status"] == "healthy"
+
+
+def test_project_rag_recomputes_then_falls_back_to_stored():
+    from datetime import date as _d
+
+    from em_harness.scoring.capacity import project_rag
+    row = {"status_type": "started", "target_date": _d(2026, 3, 1), "progress": 0.2, "rag": "green",
+           "rag_reason": "stale"}
+    assert project_rag(row, _d(2026, 3, 10), has_health=False) == {
+        "rag": "red", "reason": "9d past target at 20%", "basis": "derived"}
+    assert project_rag({**row, "status_type": None}, _d(2026, 3, 10), has_health=False) == {
+        "rag": "green", "reason": "stale", "basis": "stored"}
+    assert project_rag({"status_type": None, "rag": None}, _d(2026, 3, 10), has_health=True) is None
