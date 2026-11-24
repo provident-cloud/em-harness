@@ -25,9 +25,15 @@ src/em_harness/   engine package (CLI: emh)
   collectors/     one module per tool (github, linear, github_issues, jira, pagerduty, slack, datadog),
                   the shared HTTP client (http.py) and tracker normalization (tracker.py)
   storage/        schema.sql, migrations, named queries
+  notes/          intake log (JSONL), delegations, private 1:1 notes
+  beliefs/        typed risks, commitments, predictions, baselines, team state; calibration
+  scoring/        backlog, radar forces, anomaly baselines, capacity, flow, weekly arithmetic
+  context/        `emh context <skill>` builders, one per skill, plus a Markdown renderer
+  commands/       subcommand groups registered by cli.py
 tests/            pytest; fixtures under tests/fixtures/ only, hand-written and fictional
 tools/hooks/      git hooks (leak check)
 docs/             collectors.md: config keys and tables per collector
+                  context.md: context documents, notes, beliefs, delegations, snapshots
 ```
 
 ## Collectors
@@ -51,8 +57,17 @@ emh collect [<source>...] [--since 7d] [--dry-run] [--force]   # exit 2 = partia
 emh doctor [--for <skill>] [--json]
 emh capabilities [--json] # which store tables the configured sources populate
 emh leak-check [--staged]
+emh note add|list|consume        # the intake log
+emh belief add|list|resolve|expire|calibration
+emh delegate add|list|close|due|stats
+emh 1on1 note add|list|latest
+emh snapshot save|show|compare|set
+emh backlog score <KEY> --impact --urgency --alignment --effort
+emh context <skill> [--mode] [--week] [--member] [--group] [--capacity] [--format md|json]
 ```
 
 Config lives in `<home>/config/`: `harness.yaml` (required), `groups.yaml`, `repos.yaml`. Fictional examples are in `src/em_harness/examples/config/`. Credentials in config are references (`env:`, `cmd:`, `op://`, `keychain:`), never values.
+
+Contexts are covered by golden files in `tests/fixtures/golden/`, built from the synthetic store in `tests/context_seed.py`. After an intended change, regenerate with `EMH_UPDATE_GOLDEN=1 pytest tests/test_context_golden.py` and review the diff.
 
 Tests never touch the real instance home: use `tmp_path` homes (see `tests/conftest.py`), and fake subprocesses for anything that would resolve a credential.

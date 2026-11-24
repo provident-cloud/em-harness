@@ -2,7 +2,7 @@
 
 An engine for an engineering manager's assistant. It collects what the team's tools already know (tickets, pull requests, chat, alerts, on-call), keeps a local store and a typed set of beliefs, and gives any agent harness a small, accurate context to write briefs, meeting agendas and weekly updates from.
 
-**Status:** early. The instance-home split, leak guard, typed config, credential resolution, identity mapping, the DuckDB store, the collector framework and the collectors below exist. The belief store and skills are being built.
+**Status:** early. The instance-home split, leak guard, typed config, credential resolution, identity mapping, the DuckDB store, the collectors below, the notes log, typed beliefs, deterministic scoring and `emh context` exist. Skills are being built.
 
 ## Collectors
 
@@ -35,5 +35,7 @@ pytest -q
 ```
 
 `emh capabilities` shows which store tables your configured sources fill, so skills can skip sections whose source you don't use.
+
+Skills read `emh context <skill>` (radar, backlog, capacity, group-board, one-on-one, team-weekly, weekly-win, ritual) and write through `emh note`, `emh belief`, `emh delegate` and `emh backlog score`. See [docs/context.md](docs/context.md).
 
 Add the real names and terms that must never be committed to `config/denylist.txt` in the instance home. The pre-commit hook blocks any staged line that contains one.
