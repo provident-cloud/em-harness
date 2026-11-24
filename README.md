@@ -52,19 +52,12 @@ Command aliases: `/morning`, `/midday`, `/eod` (radar scan, check, close), `/tri
 ### Install
 
 ```sh
-pip install -e .                  # the engine: provides `emh` (add ".[dev]" for tests, ".[search]" for the index)
-emh init --example                # instance home with example config; edit config/harness.yaml
-emh config validate && emh db init && emh collect
+gh repo clone provident-cloud/em-harness ~/src/em-harness && ~/src/em-harness/scripts/bootstrap.sh
 ```
 
-Then, in Claude Code:
+Installs `emh` (via uv), creates your instance home and store, sets up local semantic search (Ollama + `nomic-embed-text`; skip with `--no-search`) and the Claude Code plugin. Safe to re-run. `--dev` adds tests and git hooks; `emh self-update` upgrades; `bootstrap.sh --uninstall` removes everything except your data.
 
-```
-/plugin marketplace add <path or git URL of this repo>
-/plugin install em-harness@em-harness
-```
-
-Skills call `emh` on the PATH, so install the engine into the environment the agent's shell uses.
+Then edit `~/.local/share/em-harness/config/harness.yaml`, run `emh config validate && emh collect`. See [docs/install.md](docs/install.md) for every step, flag and the troubleshooting notes.
 
 ## Design in one paragraph
 
@@ -72,17 +65,16 @@ Code in this repo, data in an instance home. Facts come from collectors into Duc
 
 ## Quick start
 
+After [installing](#install):
+
 ```sh
-pip install -e ".[dev]"
-git config core.hooksPath tools/hooks   # pre-commit leak check
-emh init --example                      # creates ~/.local/share/em-harness (or $EMH_HOME) with example config
 emh config validate                     # edit config/harness.yaml until this is clean
 emh roster
-emh db init
 emh collect                             # pull every configured source
-emh doctor                              # config, credentials, store and freshness in one table
-pytest -q
+emh doctor                              # install, config, credentials, store and freshness in one table
 ```
+
+For development, `scripts/bootstrap.sh --dev` also enables the pre-commit leak check (`git config core.hooksPath tools/hooks`) and creates `.venv` with the `dev` and `search` extras; run the tests with `.venv/bin/python -m pytest -q`.
 
 `emh capabilities` shows which store tables your configured sources fill, so skills can skip sections whose source you don't use.
 

@@ -6,6 +6,8 @@ It is optional: nothing else in the engine depends on it, and skills that use it
 
 ## Install
 
+`scripts/bootstrap.sh` sets all of this up (see [install.md](install.md)); `emh setup --check --only search` checks it and `emh setup --pull-model` pulls the configured model. By hand:
+
 The index needs an embedding model and somewhere to keep vectors.
 
 - **Embeddings** come from a local [Ollama](https://ollama.com) server over HTTP. Nothing leaves the machine. `ollama pull nomic-embed-text` once, then keep `ollama serve` running.

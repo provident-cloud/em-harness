@@ -36,10 +36,12 @@ src/em_harness/   engine package (CLI: emh)
   htmlrender.py   stdlib Markdown to HTML for briefs
   trackers/       TrackerWriter protocol and the Linear, Jira and GitHub Issues writers
 tests/            pytest; fixtures under tests/fixtures/ only, hand-written and fictional
-tools/hooks/      git hooks (leak check)
+tools/hooks/      git hooks (leak check); find-python picks the interpreter
+scripts/          bootstrap.sh, the one-command installer (bash 3.2, shellcheck-clean)
 plugins/em-harness/  skills/<name>/SKILL.md (thin: doctor, context, judgment rules, plans) and commands/ aliases;
                   tests/test_skills.py lints them
-docs/             collectors.md: config keys and tables per collector; search.md: the search extra; plans.md: proposed writes
+docs/             install.md: bootstrap.sh and emh setup; collectors.md: config keys and tables per collector;
+                  search.md: the search extra; plans.md: proposed writes
                   context.md: context documents, notes, beliefs, delegations, snapshots
 ```
 
@@ -53,8 +55,11 @@ docs/             collectors.md: config keys and tables per collector; search.md
 ## Commands
 
 ```
+scripts/bootstrap.sh [--dev] [--no-search] [--no-plugin] [--home P]   # install; --update, --uninstall (docs/install.md)
 pip install -e ".[dev]"   # or: uv pip install -e ".[dev]"
 pytest -q
+emh setup [--home P] [--check [--only core|search|plugin]] [--pull-model] [--json]
+emh self-update           # git pull --ff-only on the default branch, then bootstrap.sh --update
 emh init [--example]      # create the instance home (refuses a location inside any git repo)
 emh config validate       # every config problem, with file and key path
 emh config get <key> [--json]   # e.g. team.members.alice.handles.github
