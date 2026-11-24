@@ -31,9 +31,11 @@ src/em_harness/   engine package (CLI: emh)
   context/        `emh context <skill>` builders, one per skill, plus a Markdown renderer
   commands/       subcommand groups registered by cli.py
   search/         optional semantic index: loaders, embedder and vector-store interfaces
+  plans/          plan files, approval rules, apply, status-update drafting
+  trackers/       TrackerWriter protocol and the Linear, Jira and GitHub Issues writers
 tests/            pytest; fixtures under tests/fixtures/ only, hand-written and fictional
 tools/hooks/      git hooks (leak check)
-docs/             collectors.md: config keys and tables per collector; search.md: the search extra
+docs/             collectors.md: config keys and tables per collector; search.md: the search extra; plans.md: proposed writes
                   context.md: context documents, notes, beliefs, delegations, snapshots
 ```
 
@@ -70,6 +72,10 @@ emh backup [--to DIR] [--keep N] | emh backup list | emh backup restore <snapsho
 emh repo match <KEY> [--labels a,b] [--project P] [--json]   # exit 3 = no match
 emh worktree plan <KEY> [--repo R] [--type fix|feat|ops|chore] [--json]   # prints, never runs git
 emh search index [--rebuild] [--since 14d] [--include-private] | query "<text>" [--k] [--kind] [--json] | status
+emh plan show|list|create|approve|edit   # proposed writes (docs/plans.md)
+emh apply <plan> [--dry-run]              # execute approved items only
+emh tracker comments <ID> [--plan P --item I]
+emh status-updates draft
 ```
 
 Config lives in `<home>/config/`: `harness.yaml` (required), `groups.yaml`, `repos.yaml`. Fictional examples are in `src/em_harness/examples/config/`. Credentials in config are references (`env:`, `cmd:`, `op://`, `keychain:`), never values.

@@ -47,6 +47,22 @@ CREATE TABLE IF NOT EXISTS ingest_cursors (
   updated_at TIMESTAMPTZ
 );
 
+-- Every write `emh apply` attempted on an external system, one row per plan item
+-- per attempt. result: ok | noop (nothing to change) | error | refused (a guardrail
+-- stopped it). An item with an ok or noop row is never applied again.
+CREATE TABLE IF NOT EXISTS mutations (
+  plan_id  VARCHAR,
+  item_id  VARCHAR,
+  action   VARCHAR,
+  target   VARCHAR,
+  tracker  VARCHAR,
+  request  VARCHAR,     -- what was sent: method, URL and body, truncated
+  result   VARCHAR,
+  detail   VARCHAR,
+  actor    VARCHAR,     -- who approved the item
+  ts       TIMESTAMPTZ
+);
+
 -- ---------------------------------------------------------------- tracker
 
 -- Tracker items: active ones plus anything updated inside the lookback window.
