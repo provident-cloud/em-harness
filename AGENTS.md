@@ -25,9 +25,11 @@ src/em_harness/   engine package (CLI: emh)
   collectors/     one module per tool (github, linear, github_issues, jira, pagerduty, slack, datadog),
                   the shared HTTP client (http.py) and tracker normalization (tracker.py)
   storage/        schema.sql, migrations, named queries
+  plans/          plan files, approval rules, apply, status-update drafting
+  trackers/       TrackerWriter protocol and the Linear, Jira and GitHub Issues writers
 tests/            pytest; fixtures under tests/fixtures/ only, hand-written and fictional
 tools/hooks/      git hooks (leak check)
-docs/             collectors.md: config keys and tables per collector
+docs/             collectors.md: config keys and tables per collector; plans.md: proposed writes
 ```
 
 ## Collectors
@@ -51,6 +53,10 @@ emh collect [<source>...] [--since 7d] [--dry-run] [--force]   # exit 2 = partia
 emh doctor [--for <skill>] [--json]
 emh capabilities [--json] # which store tables the configured sources populate
 emh leak-check [--staged]
+emh plan show|list|create|approve|edit   # proposed writes (docs/plans.md)
+emh apply <plan> [--dry-run]              # execute approved items only
+emh tracker comments <ID> [--plan P --item I]
+emh status-updates draft
 ```
 
 Config lives in `<home>/config/`: `harness.yaml` (required), `groups.yaml`, `repos.yaml`. Fictional examples are in `src/em_harness/examples/config/`. Credentials in config are references (`env:`, `cmd:`, `op://`, `keychain:`), never values.

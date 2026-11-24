@@ -16,6 +16,10 @@ An engine for an engineering manager's assistant. It collects what the team's to
 
 All three trackers produce the same canonical rows, checked by one contract test. See [docs/collectors.md](docs/collectors.md) for each collector's config keys and tables.
 
+## Writes
+
+Changes to a tracker are plans: a skill writes one, a person approves items, and `emh apply` executes only those, logging each to a `mutations` table. Items built from ingested text are approved one by one and never applied automatically; closing an issue needs a live read of its comments first. See [docs/plans.md](docs/plans.md).
+
 ## Design in one paragraph
 
 Code in this repo, data in an instance home. Facts come from collectors into DuckDB; beliefs are typed rows with a source and an expiry instead of a free-form JSON file; scores and anomalies are computed in tested code; skills are thin and call the `emh` CLI; an MCP server is a pass-through over the same CLI. Anything that writes to an external system is a proposal a human approves.
