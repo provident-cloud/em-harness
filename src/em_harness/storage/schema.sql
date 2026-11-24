@@ -483,6 +483,21 @@ CREATE TABLE IF NOT EXISTS delegations (
   source             VARCHAR               -- manual, note:<id>, a meeting ...
 );
 
+-- ---------------------------------------------------------------- weekly snapshots
+--
+-- One row per (ISO week, metric key), written by `emh snapshot save` (computed)
+-- or `emh snapshot set` (manual, for figures no collector provides). Numbers go
+-- in value; lists and maps go in json. Week over week reads the previous week here.
+
+CREATE TABLE IF NOT EXISTS weekly_snapshots (
+  week     VARCHAR,      -- YYYY-Www
+  key      VARCHAR,
+  value    DOUBLE,
+  json     VARCHAR,
+  saved_at TIMESTAMPTZ,
+  source   VARCHAR       -- computed | manual
+);
+
 -- ---------------------------------------------------------------- views
 
 -- Latest overall run per source.

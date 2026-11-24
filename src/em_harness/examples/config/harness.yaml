@@ -186,6 +186,15 @@ scoring:
       - {max_days: 28, multiplier: 0.9}
       - {max_days: 56, multiplier: 0.7}
       - {max_days: 84, multiplier: 0.5}
+  flow:
+    wip_limit: 3
+    stale_wip_days: 7
+    exclude_labels: [frontend]     # the routed lane is reported on its own
+  weekly:
+    exclude_labels: [frontend]
+    category_labels: {Bug: fix, Feature: feat, Tech Debt: refactor}
+  member:
+    ready_states: ["Ready to Release"]
   radar:
     forces:
       - {key: strategic, weight: 1.0, description: moves a goal or a commitment}
