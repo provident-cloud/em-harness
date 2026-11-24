@@ -19,10 +19,11 @@ jobs:
       matrix:
         os: [macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    env:
-      XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
-      EMH_TEST_HOME: ${{ runner.temp }}/h
     steps:
+      # runner.temp is only available once steps run, so set paths via GITHUB_ENV.
+      - run: |
+          echo "XDG_CONFIG_HOME=$RUNNER_TEMP/xdg-config" >> "$GITHUB_ENV"
+          echo "EMH_TEST_HOME=$RUNNER_TEMP/h" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv tool dir --bin >> "$GITHUB_PATH"
@@ -51,9 +52,8 @@ jobs:
     # Not required: pulls a real model. Nightly and on demand only.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    env:
-      EMH_HOME: ${{ runner.temp }}/h
     steps:
+      - run: echo "EMH_HOME=$RUNNER_TEMP/h" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv tool dir --bin >> "$GITHUB_PATH"
