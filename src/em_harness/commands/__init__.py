@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import importlib
 
-MODULES = ("beliefs", "notes")
+MODULES = ("beliefs", "notes", "plans", "status_updates")
 
 
 def register_all(sub: argparse._SubParsersAction) -> None:
