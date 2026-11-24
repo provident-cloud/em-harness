@@ -460,6 +460,27 @@ class Delegations:
     flag_response_hours_above: float = 48.0
 
 
+@dataclass(kw_only=True)
+class Search:
+    """The optional semantic search index (`emh search`, needs the `search` extra
+    for the chroma store; the file store works without it)."""
+    embedder: Literal["ollama"] = "ollama"
+    model: str = "nomic-embed-text"
+    url: str = "http://localhost:11434"
+    store: Literal["auto", "chroma", "file"] = "auto"   # auto: chroma when installed, else file
+    chunk_chars: int = 2000
+    chunk_overlap: int = 200
+    batch_size: int = 32
+
+    def validate(self, path: str, errors: Errors) -> None:
+        if self.chunk_chars < 200:
+            errors.add(_join(path, "chunk_chars"), "must be at least 200")
+        if not 0 <= self.chunk_overlap < self.chunk_chars:
+            errors.add(_join(path, "chunk_overlap"), "must be between 0 and chunk_chars")
+        if self.batch_size < 1:
+            errors.add(_join(path, "batch_size"), "must be at least 1")
+
+
 # --------------------------------------------------------------------------- files
 
 
@@ -479,6 +500,7 @@ class Harness:
     publish: Publish = field(default_factory=Publish)
     notes: Notes = field(default_factory=Notes)
     delegations: Delegations = field(default_factory=Delegations)
+    search: Search = field(default_factory=Search)
 
     def validate(self, path: str, errors: Errors) -> None:
         if self.schema_version != SCHEMA_VERSION:
@@ -559,6 +581,8 @@ class RepoEntry:
     match_projects: list[str] = field(default_factory=list)
     match_labels: list[str] = field(default_factory=list)
     default_for_team: str | None = None
+    base_branch: str = "main"
+    worktree_root: str | None = None   # default: <checkout>.worktrees beside the checkout
 
 
 @dataclass(kw_only=True)
