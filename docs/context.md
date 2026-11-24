@@ -27,12 +27,16 @@ Notes, beliefs and delegations are included where the skill reads them. Notes ar
 
 | skill | modes / args | top-level sections |
 | --- | --- | --- |
-| `radar` | `--mode scan` (default) | `tiers` (list of `{key, label, min_score, items}`; each item `{kind, ref, title, why, forces, score, tier, tier_label, dominant, ...}`), `patterns`, `baselines`, `portfolio`, `commitments {active, suggestions}`, `beliefs {risks, commitments, predictions_to_grade, team_state}`, `delegations`, `notes`, `chat {channels, with_new_human_traffic, coverage_line}` |
+| `radar` | `--mode scan` (default) | `staleness`, `orchestration {run_triage, model_tier, reason}`, `tiers` (list of `{key, label, min_score, items}`; each item `{kind, ref, title, why, forces, score, tier, tier_label, dominant, ...}`), `patterns`, `baselines`, `portfolio`, `commitments {active, suggestions}`, `beliefs {risks, commitments, predictions_to_grade, team_state}`, `delegations`, `notes`, `chat {channels, with_new_human_traffic, coverage_line}` |
+| `radar` | `--mode check` | `staleness`, `baseline_scan`, `notes`, `changes {new, gone, tier_changed, entered_top, left_top}` (vs today's recorded scan, else unavailable), `events {since, pages, merged, chat}`, `all_clear`, `tiers` |
+| `radar` | `--mode close` | `staleness`, `first_scan`, `moved` (diff vs the first scan today), `carry` (top two tiers), `predictions_to_resolve`, `predictions_open`, `calibration_30d`, `delegations {close_candidates, overdue}`, `watch_list` (prune preview), `notes_today` |
+| `radar` | `--mode review` | `staleness`, `window`, `runs`, `calibration {week, all_time}`, `priority_accuracy {top_tier_items, cleared, still_open, escalated_from_lower_tiers}`, `beliefs {expiring_or_due_for_review, past_expiry}`, `delegation_flags`, `baselines` |
 | `radar` | `--mode standup` | `standup {members: [{member, in_flight, done_48h, open_changes, blockers}], away}` |
 | `backlog` | `--mode triage` (default) | `triage {queue, needs_info, stale_backlog, lanes, duplicate_corpus, work_needing_first_score, suggested_model_tier, scoring_inputs}`, `guardrails` |
 | `backlog` | `--mode health` | `health {status, drivers, flow, queue, lanes, pending_needs_info, backlog_trend, growing_two_weeks}` |
 | `backlog` | `--mode plan --capacity N` | `plan {capacity, big_rock, recommended, quick_wins, deprioritized, carry_through, oncall, unscored, next_cycle}` |
-| `capacity` | | `group_board`, `rag_board {rows, single_threaded, accuracy, date_moves, empty_reason}`, `commitments`, `in_flight`, `capacity {weeks, committed_in_progress_weeks, time_off_not_subtracted}`, `decision_queue`, `pull_list`, `watch`, `cycle` |
+| `backlog` | `--mode review` | `review {basis, label, count, queue, actions}`: items carrying `labels.needs_priority`, or (unset) skill-scored items with no override |
+| `capacity` | | `group_board`, `rag_board {rows, single_threaded, accuracy, date_moves, empty_reason}`, `commitments`, `in_flight`, `capacity {weeks, committed_in_progress_weeks, time_off_not_subtracted}`, `decision_queue`, `pull_list`, `watch` (stale in-progress), `watch_list`, `cycle` |
 | `group-board` | | `group_board`, `rag_board` |
 | `one-on-one` | `--member ID` | `card {throughput, merged, done, in_flight, open_changes, concerns, highlights, question_seeds, last_one_on_one, tracker_join_ok}` |
 | `one-on-one` | `--member all` | `sweep: [{member, status, throughput, wip, concerns, concern_count, highlights, last_one_on_one}]` |
@@ -41,6 +45,8 @@ Notes, beliefs and delegations are included where the skill reads them. Notes ar
 | `ritual` | `--mode kickoff` | `kickoff {last_week, groups, dependency_candidates, priorities, scope}` |
 | `ritual` | `--mode sync --group G` | `sync {group, members, blockers, discovery, questions, bugs}` |
 | `ritual` | `--mode wrapup` | `wrapup {groups, next_week_scope, wins, status_update_nudge}` |
+
+Every `backlog` mode also carries `bookkeeping {watch_list, last_triage_run, ran_today, last_runs}`.
 
 What is computed and what is left to judgment:
 
@@ -74,6 +80,22 @@ emh belief calibration [--json]    # Brier score, hit rate and probability bins 
 ```
 
 A new baseline for the same key, or a new team-state row for the same member and aspect, supersedes the old one.
+
+## Skill bookkeeping
+
+```
+emh backlog watch add KEY [--reason R] [--force risk] [--hint 0-15] [--related K]... [--note N]
+emh backlog watch remove KEY [--auto]   # --auto (an automatic removal) refuses entries added by hand
+emh backlog watch list|prune [--dry-run]  # prune drops auto entries whose item is done or canceled
+emh backlog run record --mode triage|health|plan|review [--status ok|partial|error] [--dry-run] [--model M]
+                       [--processed N] [--deferred KEY]... [--plan ID] [--report PATH] [--summary S]
+emh backlog run last [--mode M|any]
+emh backlog item KEY                    # store row, score, watch entry, agent_ready and its basis
+emh radar record [--mode scan|check|close|review] [--brief PATH]   # stores the scored items shown now
+emh radar runs [--mode M]
+```
+
+`emh backlog score` adds an item to the watch list (`added_by: auto`) when a rule in `scoring/backlog.watch_reason` fires: urgency 5 (production break, hint 10), a top-tier stakeholder's bug at or above `watch_score_threshold` (hint 8), impact 5 with urgency 4+ (hint 7). Radar scores open watch-list items with `scoring/radar.watch_forces`. The gardener records every run, empty ones too; radar's `staleness.gardener` and `orchestration` read the newest triage run.
 
 ## Delegations, 1:1 notes, snapshots
 
