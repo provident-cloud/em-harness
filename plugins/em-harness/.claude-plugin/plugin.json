@@ -1,0 +1,5 @@
+{
+  "name": "em-harness",
+  "description": "Engineering-manager skills over the emh engine. Skills call `emh`; all team data lives in the instance home.",
+  "version": "0.1.0"
+}

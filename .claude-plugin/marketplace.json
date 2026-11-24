@@ -1,0 +1,12 @@
+{
+  "name": "em-harness",
+  "owner": { "name": "em-harness maintainers" },
+  "plugins": [
+    {
+      "name": "em-harness",
+      "source": "./plugins/em-harness",
+      "description": "Engineering-manager skills (daily brief, backlog triage, capacity, 1:1s, weekly rituals and digests) over the emh engine.",
+      "version": "0.1.0"
+    }
+  ]
+}
