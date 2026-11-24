@@ -19,7 +19,7 @@ def cmd_board(args: argparse.Namespace) -> int:
     if not board["projects"]:
         print("no projects in the store" + (f" for group {args.group!r}" if args.group else "")
               + "; run `emh collect tracker`")
-    for title, rows in bd.sections(board["projects"], args.by):
+    for title, rows in bd.sections(board["projects"], args.by) if board["projects"] else ():
         if title:
             print(f"\n== {title}")
         table([bd.COLUMNS] + [bd.cells(r) for r in rows])
