@@ -1,0 +1,65 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "consume": null,
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "groups_note": null,
+  "mode": "sync",
+  "since": "2026-03-09T05:00:00Z",
+  "skill": "ritual",
+  "sync": {
+    "available": true,
+    "blockers": {
+      "blocked_items": [],
+      "risk_notes": [],
+      "stalled_changes": []
+    },
+    "bugs": {
+      "backlog_candidates": [],
+      "blocks_committed": []
+    },
+    "discovery": [],
+    "group": "Query Engine Migration",
+    "members": [
+      "alice",
+      "bob"
+    ],
+    "questions": []
+  },
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1
+}

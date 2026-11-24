@@ -1,0 +1,168 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "mode": "standup",
+  "skill": "radar",
+  "standup": {
+    "available": true,
+    "away": [
+      {
+        "member": "alice",
+        "note": "out 16-18 March"
+      }
+    ],
+    "members": [
+      {
+        "blockers": [
+          {
+            "key": "ENG-107",
+            "why": "no update for 10 working days"
+          }
+        ],
+        "done_48h": [
+          {
+            "assignee": "bob",
+            "key": "ENG-102",
+            "state": "Done",
+            "title": "Fix timeout on the report page"
+          }
+        ],
+        "in_flight": [
+          {
+            "assignee": "bob",
+            "key": "ENG-108",
+            "state": "In Progress",
+            "title": "Backfill job for old exports"
+          },
+          {
+            "assignee": "bob",
+            "key": "ENG-109",
+            "state": "In Progress",
+            "title": "Retry policy for webhooks"
+          },
+          {
+            "assignee": "bob",
+            "key": "ENG-110",
+            "state": "In Progress",
+            "title": "Ingest metrics dashboard"
+          },
+          {
+            "assignee": "bob",
+            "key": "ENG-107",
+            "state": "In Progress",
+            "title": "Investigate flaky ingest job"
+          }
+        ],
+        "member": "bob",
+        "open_changes": [
+          {
+            "age_days": 38,
+            "author": "bob",
+            "number": 7,
+            "repo": "web",
+            "status": "draft",
+            "title": "ENG-108 backfill draft",
+            "url": "https://git.example.com/acme/web/pull/7"
+          }
+        ]
+      },
+      {
+        "blockers": [
+          {
+            "key": "ENG-118",
+            "why": "no update for 7 working days"
+          }
+        ],
+        "done_48h": [
+          {
+            "assignee": "carol",
+            "key": "ENG-104",
+            "state": "Done",
+            "title": "Dashboard spacing tweaks"
+          }
+        ],
+        "in_flight": [
+          {
+            "assignee": "carol",
+            "key": "ENG-118",
+            "state": "Ready to Release",
+            "title": "Webhook signing"
+          }
+        ],
+        "member": "carol",
+        "open_changes": [
+          {
+            "age_days": 19,
+            "author": "carol",
+            "number": 30,
+            "repo": "api",
+            "status": "changes_requested",
+            "title": "Token refresh rework",
+            "url": "https://git.example.com/acme/api/pull/30"
+          }
+        ]
+      },
+      {
+        "blockers": [],
+        "done_48h": [],
+        "in_flight": [
+          {
+            "assignee": "erin",
+            "key": "ENG-116",
+            "state": "In Review",
+            "title": "test: end-to-end coverage for exports"
+          }
+        ],
+        "member": "erin",
+        "open_changes": [
+          {
+            "age_days": 8,
+            "author": "erin",
+            "number": 45,
+            "repo": "api",
+            "status": "approved",
+            "title": "ENG-116 e2e export tests",
+            "url": "https://git.example.com/acme/api/pull/45"
+          }
+        ]
+      }
+    ]
+  },
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1
+}

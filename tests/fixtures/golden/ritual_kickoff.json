@@ -1,0 +1,341 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "consume": null,
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "groups_note": null,
+  "kickoff": {
+    "available": true,
+    "dependency_candidates": [
+      {
+        "flag": "risk",
+        "id": "n-1c910d7ed3",
+        "text": "Vendor SDK is deprecated in April",
+        "ts": "2026-03-09T15:00:00Z"
+      },
+      {
+        "flag": "decision",
+        "id": "n-2bec88a55b",
+        "issues": [
+          "ENG-101"
+        ],
+        "people_raw": [
+          "alice"
+        ],
+        "person_ids": [
+          "alice"
+        ],
+        "text": "Ship CSV export behind a flag first",
+        "ts": "2026-03-09T16:00:00Z"
+      }
+    ],
+    "groups": [
+      {
+        "committed": [
+          {
+            "assignee": "alice",
+            "flags": [
+              "on_track"
+            ],
+            "key": "ENG-105",
+            "state": "In Progress",
+            "title": "Cache warmup for Globex reports"
+          }
+        ],
+        "could_slip": [],
+        "goal_status": "Execution 40%",
+        "group": "Query Engine Migration",
+        "in_flight": [
+          {
+            "age_days": 19,
+            "assignee": "bob",
+            "key": "ENG-107",
+            "state": "In Progress",
+            "title": "Investigate flaky ingest job"
+          },
+          {
+            "age_days": 5,
+            "assignee": "alice",
+            "key": "ENG-105",
+            "state": "In Progress",
+            "title": "Cache warmup for Globex reports"
+          },
+          {
+            "age_days": 2,
+            "assignee": "bob",
+            "key": "ENG-108",
+            "state": "In Progress",
+            "title": "Backfill job for old exports"
+          },
+          {
+            "age_days": 2,
+            "assignee": "bob",
+            "key": "ENG-109",
+            "state": "In Progress",
+            "title": "Retry policy for webhooks"
+          },
+          {
+            "age_days": 1,
+            "assignee": "bob",
+            "key": "ENG-110",
+            "state": "In Progress",
+            "title": "Ingest metrics dashboard"
+          }
+        ],
+        "primary": "alice",
+        "secondary": "bob"
+      },
+      {
+        "committed": [],
+        "could_slip": [],
+        "goal_status": "Planning",
+        "group": "Public API v2",
+        "in_flight": [
+          {
+            "age_days": 10,
+            "assignee": "carol",
+            "key": "ENG-118",
+            "state": "Ready to Release",
+            "title": "Webhook signing"
+          }
+        ],
+        "primary": "carol",
+        "secondary": null
+      },
+      {
+        "committed": [],
+        "could_slip": [],
+        "goal_status": null,
+        "group": "Quality",
+        "in_flight": [
+          {
+            "age_days": 9,
+            "assignee": "erin",
+            "key": "ENG-116",
+            "state": "In Review",
+            "title": "test: end-to-end coverage for exports"
+          }
+        ],
+        "primary": "erin",
+        "secondary": null
+      }
+    ],
+    "last_week": {
+      "shipped_changes": [
+        {
+          "by": "alice",
+          "days_ago": 0,
+          "ref": "web#5",
+          "title": "chore: bump dependencies"
+        },
+        {
+          "by": "alice",
+          "days_ago": 1,
+          "ref": "api#40",
+          "title": "feat: ENG-101 csv export"
+        },
+        {
+          "by": "alice",
+          "days_ago": 1,
+          "ref": "infra#3",
+          "title": "perf: batch ingest writes"
+        },
+        {
+          "by": "bob",
+          "days_ago": 1,
+          "ref": "ingest#12",
+          "title": "fix: ENG-102 report timeout"
+        },
+        {
+          "by": "bob",
+          "days_ago": 7,
+          "ref": "api#39",
+          "title": "Fix login redirect"
+        }
+      ],
+      "shipped_items": [
+        {
+          "assignee": "alice",
+          "key": "ENG-101",
+          "state": "Done",
+          "title": "feat: export reports to CSV"
+        },
+        {
+          "assignee": "carol",
+          "key": "ENG-104",
+          "state": "Done",
+          "title": "Dashboard spacing tweaks"
+        },
+        {
+          "assignee": "bob",
+          "key": "ENG-102",
+          "state": "Done",
+          "title": "Fix timeout on the report page"
+        },
+        {
+          "assignee": "alice",
+          "key": "ENG-103",
+          "state": "Done",
+          "title": "refactor: query builder"
+        }
+      ],
+      "still_open_changes": [
+        {
+          "age_days": 38,
+          "author": "bob",
+          "number": 7,
+          "repo": "web",
+          "status": "draft",
+          "title": "ENG-108 backfill draft",
+          "url": "https://git.example.com/acme/web/pull/7"
+        },
+        {
+          "age_days": 19,
+          "author": "carol",
+          "number": 30,
+          "repo": "api",
+          "status": "changes_requested",
+          "title": "Token refresh rework",
+          "url": "https://git.example.com/acme/api/pull/30"
+        },
+        {
+          "age_days": 8,
+          "author": "erin",
+          "number": 45,
+          "repo": "api",
+          "status": "approved",
+          "title": "ENG-116 e2e export tests",
+          "url": "https://git.example.com/acme/api/pull/45"
+        },
+        {
+          "age_days": 2,
+          "author": "alice",
+          "number": 41,
+          "repo": "api",
+          "status": "review_required",
+          "title": "ENG-105 cache warmup",
+          "url": "https://git.example.com/acme/api/pull/41"
+        }
+      ],
+      "still_open_items": [
+        {
+          "age_days": 19,
+          "assignee": "bob",
+          "key": "ENG-107",
+          "state": "In Progress",
+          "title": "Investigate flaky ingest job"
+        },
+        {
+          "age_days": 10,
+          "assignee": "carol",
+          "key": "ENG-118",
+          "state": "Ready to Release",
+          "title": "Webhook signing"
+        },
+        {
+          "age_days": 9,
+          "assignee": "erin",
+          "key": "ENG-116",
+          "state": "In Review",
+          "title": "test: end-to-end coverage for exports"
+        },
+        {
+          "age_days": 5,
+          "assignee": "alice",
+          "key": "ENG-105",
+          "state": "In Progress",
+          "title": "Cache warmup for Globex reports"
+        },
+        {
+          "age_days": 2,
+          "assignee": "bob",
+          "key": "ENG-108",
+          "state": "In Progress",
+          "title": "Backfill job for old exports"
+        },
+        {
+          "age_days": 2,
+          "assignee": "bob",
+          "key": "ENG-109",
+          "state": "In Progress",
+          "title": "Retry policy for webhooks"
+        },
+        {
+          "age_days": 1,
+          "assignee": "bob",
+          "key": "ENG-110",
+          "state": "In Progress",
+          "title": "Ingest metrics dashboard"
+        }
+      ]
+    },
+    "priorities": {
+      "commitments": 2,
+      "needs_priority": [],
+      "new_asks": [
+        {
+          "flag": "decision",
+          "id": "n-2bec88a55b",
+          "issues": [
+            "ENG-101"
+          ],
+          "people_raw": [
+            "alice"
+          ],
+          "person_ids": [
+            "alice"
+          ],
+          "text": "Ship CSV export behind a flag first",
+          "ts": "2026-03-09T16:00:00Z"
+        }
+      ],
+      "unrouted_commitments": [
+        "ENG-106"
+      ],
+      "wip": 7
+    },
+    "scope": {
+      "due_this_week": [],
+      "items": []
+    }
+  },
+  "mode": "kickoff",
+  "since": "2026-03-06T06:00:00Z",
+  "skill": "ritual",
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1
+}

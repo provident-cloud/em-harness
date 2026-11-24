@@ -1,0 +1,144 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "health": {
+    "available": true,
+    "backlog_trend": [
+      {
+        "total_backlog": null,
+        "week": "2026-W07"
+      },
+      {
+        "total_backlog": null,
+        "week": "2026-W08"
+      },
+      {
+        "total_backlog": null,
+        "week": "2026-W09"
+      },
+      {
+        "total_backlog": null,
+        "week": "2026-W10"
+      }
+    ],
+    "drivers": [
+      "1 people over the WIP limit",
+      "2 stale in-progress items"
+    ],
+    "flow": {
+      "cycle_time_median_days": 2.6,
+      "cycle_time_samples": 4,
+      "over_limit_people": [
+        "bob"
+      ],
+      "stale_wip": [
+        {
+          "assignee": "bob",
+          "key": "ENG-107",
+          "stale_days": 14,
+          "title": "Investigate flaky ingest job"
+        },
+        {
+          "assignee": "carol",
+          "key": "ENG-118",
+          "stale_days": 9,
+          "title": "Webhook signing"
+        }
+      ],
+      "stale_wip_count": 2,
+      "throughput_1wk": 3,
+      "throughput_avg": 1.0,
+      "throughput_weekly": [
+        3,
+        1,
+        0,
+        0
+      ],
+      "wip_limit": 3,
+      "wip_over_limit": 1,
+      "wip_per_person": {
+        "alice": 1,
+        "bob": 4,
+        "carol": 1,
+        "erin": 1
+      },
+      "wip_total": 7
+    },
+    "growing_two_weeks": false,
+    "lane_items": 1,
+    "lanes": [
+      {
+        "avg_age_days": null,
+        "escalate_to": "dana",
+        "label": "frontend",
+        "lane": "frontend",
+        "notify": "carol",
+        "past_escalation": [],
+        "stale": 0,
+        "total": 0,
+        "unassigned": 0
+      }
+    ],
+    "pending_needs_info": [
+      {
+        "age_days": 17,
+        "key": "ENG-113"
+      }
+    ],
+    "queue": {
+      "age_distribution": {
+        "0-7d": 1,
+        "14-28d": 1,
+        "28-56d": 0,
+        "56d+": 1,
+        "7-14d": 2
+      },
+      "closed_7d": 3,
+      "entered_7d": 1,
+      "runway_weeks": 5.0,
+      "stale_count": 1,
+      "total_backlog": 5,
+      "unassigned_count": 5
+    },
+    "status": "watch"
+  },
+  "mode": "health",
+  "skill": "backlog",
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1
+}

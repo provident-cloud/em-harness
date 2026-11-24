@@ -1,0 +1,178 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "card": {
+    "concern_count": 0,
+    "concerns": {
+      "ancient_change": [],
+      "changes_requested": [],
+      "false_wip": [],
+      "stale_draft": [],
+      "stale_ready": []
+    },
+    "done": [
+      {
+        "completed_at": "2026-03-10T15:00:00Z",
+        "key": "ENG-101",
+        "labels": [
+          "Feature"
+        ],
+        "title": "feat: export reports to CSV"
+      },
+      {
+        "completed_at": "2026-03-04T15:00:00Z",
+        "key": "ENG-103",
+        "labels": [],
+        "title": "refactor: query builder"
+      }
+    ],
+    "highlights": {
+      "cross_stack": [
+        "api",
+        "infra",
+        "web"
+      ],
+      "fixes": [],
+      "high_wip": null,
+      "large_changes": [
+        "api#40 (+1200)"
+      ]
+    },
+    "in_flight": [
+      {
+        "category": "in_progress",
+        "idle_days": 1,
+        "key": "ENG-105",
+        "state": "In Progress",
+        "title": "Cache warmup for Globex reports",
+        "url": "https://tracker.example.com/ENG-105"
+      }
+    ],
+    "last_one_on_one": {
+      "date": "2026-03-04",
+      "days_ago": 7,
+      "member": "alice",
+      "open_action_items": [
+        {
+          "owner": "dana",
+          "text": "Book the design review"
+        }
+      ],
+      "session": 1,
+      "themes": [
+        "Migration scope"
+      ]
+    },
+    "member": "alice",
+    "merged": [
+      {
+        "additions": 10,
+        "deletions": 10,
+        "merged_at": "2026-03-10T16:00:00Z",
+        "number": 5,
+        "repo": "web",
+        "title": "chore: bump dependencies"
+      },
+      {
+        "additions": 1200,
+        "deletions": 100,
+        "merged_at": "2026-03-10T14:00:00Z",
+        "number": 40,
+        "repo": "api",
+        "title": "feat: ENG-101 csv export"
+      },
+      {
+        "additions": 80,
+        "deletions": 10,
+        "merged_at": "2026-03-09T17:00:00Z",
+        "number": 3,
+        "repo": "infra",
+        "title": "perf: batch ingest writes"
+      },
+      {
+        "additions": 50,
+        "deletions": 10,
+        "merged_at": "2026-03-03T15:00:00Z",
+        "number": 38,
+        "repo": "api",
+        "title": "refactor: ENG-103 query builder"
+      }
+    ],
+    "open_changes": [
+      {
+        "age_days": 2,
+        "author": "alice",
+        "number": 41,
+        "repo": "api",
+        "status": "review_required",
+        "title": "ENG-105 cache warmup",
+        "url": "https://git.example.com/acme/api/pull/41"
+      }
+    ],
+    "question_seeds": [
+      {
+        "kind": "action_item",
+        "owner": "dana",
+        "ref": "Book the design review"
+      },
+      {
+        "kind": "cross_stack",
+        "ref": "api, infra, web"
+      },
+      {
+        "kind": "large_change",
+        "ref": "api#40 (+1200)"
+      }
+    ],
+    "throughput": {
+      "items_done": 2,
+      "max_additions": 1200,
+      "merged": 4,
+      "repos": 3,
+      "window_days": 14
+    },
+    "tracker_join_ok": true,
+    "wip": 1
+  },
+  "display": "Alice Anders",
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "member": "alice",
+  "role": "Staff Engineer",
+  "skill": "one-on-one",
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1
+}

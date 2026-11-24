@@ -1,0 +1,631 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "blog_sections": [
+    "The Headline",
+    "Scoreboard",
+    "Team Roster",
+    "What Shipped",
+    "Shoutouts",
+    "In-Flight",
+    "Operations",
+    "What's Next"
+  ],
+  "consume": {
+    "consumer": "team-weekly",
+    "period": "2026-W11"
+  },
+  "flow": {
+    "cycle_time_median_days": 2.6,
+    "drivers": [
+      "1 people over the WIP limit",
+      "2 stale in-progress items"
+    ],
+    "stale_in_queue": 1,
+    "stale_wip_count": 2,
+    "status": "watch",
+    "throughput_1wk": 3,
+    "throughput_avg": 1.0,
+    "total_backlog": 5,
+    "wip_over_limit": 1,
+    "wip_total": 7
+  },
+  "formats": [
+    "digest",
+    "blog",
+    "release",
+    "ops"
+  ],
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "in_flight": {
+    "available": true,
+    "changes": [
+      {
+        "age_days": 38,
+        "author": "bob",
+        "item": "ENG-108",
+        "number": 7,
+        "repo": "web",
+        "status": "draft",
+        "title": "ENG-108 backfill draft",
+        "url": "https://git.example.com/acme/web/pull/7"
+      },
+      {
+        "age_days": 19,
+        "author": "carol",
+        "item": null,
+        "number": 30,
+        "repo": "api",
+        "status": "changes_requested",
+        "title": "Token refresh rework",
+        "url": "https://git.example.com/acme/api/pull/30"
+      },
+      {
+        "age_days": 8,
+        "author": "erin",
+        "item": "ENG-116",
+        "number": 45,
+        "repo": "api",
+        "status": "approved",
+        "title": "ENG-116 e2e export tests",
+        "url": "https://git.example.com/acme/api/pull/45"
+      },
+      {
+        "age_days": 2,
+        "author": "alice",
+        "item": "ENG-105",
+        "number": 41,
+        "repo": "api",
+        "status": "review_required",
+        "title": "ENG-105 cache warmup",
+        "url": "https://git.example.com/acme/api/pull/41"
+      }
+    ],
+    "total": 4
+  },
+  "kudos": [
+    "carol"
+  ],
+  "max_themes": 4,
+  "merged": {
+    "available": true,
+    "items": [
+      {
+        "author": "bob",
+        "item": "ENG-102",
+        "merged_at": "2026-03-09T16:00:00Z",
+        "number": 12,
+        "repo": "ingest",
+        "title": "fix: ENG-102 report timeout"
+      },
+      {
+        "author": "alice",
+        "item": null,
+        "merged_at": "2026-03-09T17:00:00Z",
+        "number": 3,
+        "repo": "infra",
+        "title": "perf: batch ingest writes"
+      },
+      {
+        "author": "alice",
+        "item": "ENG-101",
+        "merged_at": "2026-03-10T14:00:00Z",
+        "number": 40,
+        "repo": "api",
+        "title": "feat: ENG-101 csv export"
+      },
+      {
+        "author": "alice",
+        "item": null,
+        "merged_at": "2026-03-10T16:00:00Z",
+        "number": 5,
+        "repo": "web",
+        "title": "chore: bump dependencies"
+      }
+    ]
+  },
+  "notes": [
+    {
+      "flag": "risk",
+      "id": "n-1c910d7ed3",
+      "text": "Vendor SDK is deprecated in April",
+      "ts": "2026-03-09T15:00:00Z"
+    },
+    {
+      "flag": "decision",
+      "id": "n-2bec88a55b",
+      "issues": [
+        "ENG-101"
+      ],
+      "people_raw": [
+        "alice"
+      ],
+      "person_ids": [
+        "alice"
+      ],
+      "text": "Ship CSV export behind a flag first",
+      "ts": "2026-03-09T16:00:00Z"
+    },
+    {
+      "flag": "signal",
+      "id": "n-19bf8d0901",
+      "issues": [
+        "ENG-112"
+      ],
+      "text": "Hooli asked about the export ETA",
+      "ts": "2026-03-10T17:00:00Z"
+    },
+    {
+      "flag": "kudos",
+      "id": "n-adf4446b60",
+      "people_raw": [
+        "carol"
+      ],
+      "person_ids": [
+        "carol"
+      ],
+      "text": "Untangled the auth migration review backlog",
+      "ts": "2026-03-10T20:00:00Z"
+    }
+  ],
+  "ops": {
+    "available": true,
+    "noise_pages": 1,
+    "oncall_primary": [
+      "alice",
+      "bob"
+    ],
+    "pages": [
+      {
+        "ack_latency_sec": 600,
+        "created_at": "2026-03-10T04:00:00Z",
+        "escalated": true,
+        "escalated_to": [
+          "bob"
+        ],
+        "first_assignee": "alice",
+        "noise_reason": null,
+        "number": 501,
+        "title": "API latency high",
+        "urgency": "high"
+      }
+    ]
+  },
+  "prev_week": {
+    "customer_facing_pct": 0,
+    "cycle_time_median_days": 2,
+    "items_completed": 1,
+    "items_completed_raw": 1,
+    "items_excluded_label": 0,
+    "items_external": 0,
+    "metric.api_p95_ms.avg": 201.43,
+    "metric.api_p95_ms.max": 210,
+    "oncall_primary": [
+      "bob"
+    ],
+    "overhead_pct": 100,
+    "pages_escalated": 1,
+    "pages_genuine": 2,
+    "pages_total": 2,
+    "prs_by_author": {
+      "alice": 1,
+      "bob": 1
+    },
+    "prs_merged": 2,
+    "prs_merged_all": 2,
+    "slo_budget_min_pct": 20,
+    "week": "2026-W10",
+    "week_of": "2026-03-02",
+    "work_breakdown": {
+      "chore": 0,
+      "feat": 0,
+      "fix": 0,
+      "perf": 0,
+      "refactor": 1,
+      "test": 0
+    }
+  },
+  "reliability": {
+    "available": true,
+    "monitors_firing": [
+      {
+        "muted_until": null,
+        "name": "API p95 latency",
+        "status": "alert"
+      },
+      {
+        "muted_until": null,
+        "name": "Queue depth",
+        "status": "warn"
+      }
+    ],
+    "monitors_muted": [
+      {
+        "muted_until": "2026-06-01T15:00:00Z",
+        "name": "Cert expiry"
+      },
+      {
+        "muted_until": "2026-03-12T10:00:00Z",
+        "name": "Disk usage"
+      }
+    ],
+    "partial": [
+      "datadog:metric:api_5xx"
+    ],
+    "slos": [
+      {
+        "budget_remaining_pct": -5.0,
+        "name": "API availability",
+        "scope": "us",
+        "sli_value": 99.89,
+        "target_pct": 99.9,
+        "timeframe": "30d"
+      },
+      {
+        "budget_remaining_pct": 40.0,
+        "name": "Ingest freshness",
+        "scope": "us",
+        "sli_value": 99.4,
+        "target_pct": 99.0,
+        "timeframe": "30d"
+      }
+    ]
+  },
+  "roster": {
+    "quiet": [],
+    "rows": [
+      {
+        "active": true,
+        "changes_merged": 3,
+        "changes_open": 1,
+        "items_done": 1,
+        "member": "alice",
+        "notes": [
+          "n-2bec88a55b"
+        ]
+      },
+      {
+        "active": true,
+        "changes_merged": 1,
+        "changes_open": 1,
+        "items_done": 1,
+        "member": "bob",
+        "notes": []
+      },
+      {
+        "active": true,
+        "changes_merged": 0,
+        "changes_open": 1,
+        "items_done": 0,
+        "member": "carol",
+        "notes": [
+          "n-adf4446b60"
+        ]
+      },
+      {
+        "active": true,
+        "changes_merged": 0,
+        "changes_open": 1,
+        "items_done": 0,
+        "member": "erin",
+        "notes": []
+      }
+    ]
+  },
+  "scoreboard": [
+    {
+      "change_pct": null,
+      "direction": "better",
+      "key": "customer_facing_pct",
+      "prev_week": 0,
+      "this_week": 100
+    },
+    {
+      "change_pct": 30,
+      "direction": "worse",
+      "key": "cycle_time_median_days",
+      "prev_week": 2,
+      "this_week": 2.6
+    },
+    {
+      "change_pct": 100,
+      "direction": "better",
+      "key": "items_completed",
+      "prev_week": 1,
+      "this_week": 2
+    },
+    {
+      "change_pct": 300,
+      "direction": "better",
+      "key": "items_completed_raw",
+      "prev_week": 1,
+      "this_week": 4
+    },
+    {
+      "change_pct": null,
+      "direction": "better",
+      "key": "items_excluded_label",
+      "prev_week": 0,
+      "this_week": 1
+    },
+    {
+      "change_pct": null,
+      "direction": "better",
+      "key": "items_external",
+      "prev_week": 0,
+      "this_week": 1
+    },
+    {
+      "change_pct": 20,
+      "direction": "better",
+      "key": "metric.api_p95_ms.avg",
+      "prev_week": 201.43,
+      "this_week": 241.67
+    },
+    {
+      "change_pct": 52,
+      "direction": "better",
+      "key": "metric.api_p95_ms.max",
+      "prev_week": 210,
+      "this_week": 320.0
+    },
+    {
+      "change_pct": null,
+      "direction": null,
+      "key": "monitors_firing",
+      "prev_week": null,
+      "this_week": 2
+    },
+    {
+      "change_pct": null,
+      "direction": null,
+      "key": "monitors_muted",
+      "prev_week": null,
+      "this_week": 2
+    },
+    {
+      "change_pct": null,
+      "direction": null,
+      "key": "open_prs_approved",
+      "prev_week": null,
+      "this_week": 1
+    },
+    {
+      "change_pct": null,
+      "direction": null,
+      "key": "open_prs_changes_requested",
+      "prev_week": null,
+      "this_week": 1
+    },
+    {
+      "change_pct": null,
+      "direction": null,
+      "key": "open_prs_drafts",
+      "prev_week": null,
+      "this_week": 1
+    },
+    {
+      "change_pct": null,
+      "direction": null,
+      "key": "open_prs_total",
+      "prev_week": null,
+      "this_week": 4
+    },
+    {
+      "change_pct": -100,
+      "direction": "worse",
+      "key": "overhead_pct",
+      "prev_week": 100,
+      "this_week": 0
+    },
+    {
+      "change_pct": null,
+      "direction": null,
+      "key": "pages_escalated",
+      "prev_week": 1,
+      "this_week": 1
+    },
+    {
+      "change_pct": -50,
+      "direction": "better",
+      "key": "pages_genuine",
+      "prev_week": 2,
+      "this_week": 1
+    },
+    {
+      "change_pct": null,
+      "direction": null,
+      "key": "pages_total",
+      "prev_week": 2,
+      "this_week": 2
+    },
+    {
+      "change_pct": 100,
+      "direction": "better",
+      "key": "prs_merged",
+      "prev_week": 2,
+      "this_week": 4
+    },
+    {
+      "change_pct": 100,
+      "direction": "better",
+      "key": "prs_merged_all",
+      "prev_week": 2,
+      "this_week": 4
+    },
+    {
+      "change_pct": -125,
+      "direction": "worse",
+      "key": "slo_budget_min_pct",
+      "prev_week": 20,
+      "this_week": -5.0
+    },
+    {
+      "change_pct": null,
+      "direction": null,
+      "key": "stale_wip_count",
+      "prev_week": null,
+      "this_week": 2
+    },
+    {
+      "change_pct": null,
+      "direction": null,
+      "key": "total_backlog",
+      "prev_week": null,
+      "this_week": 5
+    },
+    {
+      "change_pct": null,
+      "direction": null,
+      "key": "wip_over_limit",
+      "prev_week": null,
+      "this_week": 1
+    },
+    {
+      "change_pct": null,
+      "direction": null,
+      "key": "wip_total",
+      "prev_week": null,
+      "this_week": 7
+    }
+  ],
+  "skill": "team-weekly",
+  "this_week": {
+    "customer_facing_pct": 100,
+    "cycle_time_median_days": 2.6,
+    "flow_status": "watch",
+    "items_completed": 2,
+    "items_completed_raw": 4,
+    "items_excluded_label": 1,
+    "items_external": 1,
+    "metric.api_p95_ms.avg": 241.67,
+    "metric.api_p95_ms.max": 320.0,
+    "monitors_firing": 2,
+    "monitors_muted": 2,
+    "oncall_primary": [
+      "alice",
+      "bob"
+    ],
+    "open_prs_approved": 1,
+    "open_prs_changes_requested": 1,
+    "open_prs_drafts": 1,
+    "open_prs_total": 4,
+    "overhead_pct": 0,
+    "pages_escalated": 1,
+    "pages_genuine": 1,
+    "pages_total": 2,
+    "prs_by_author": {
+      "alice": 3,
+      "bob": 1
+    },
+    "prs_merged": 4,
+    "prs_merged_all": 4,
+    "slo_budget_min_pct": -5.0,
+    "stale_wip_count": 2,
+    "total_backlog": 5,
+    "week": "2026-W11",
+    "week_of": "2026-03-09",
+    "wip_over_limit": 1,
+    "wip_total": 7,
+    "work_breakdown": {
+      "chore": 0,
+      "feat": 1,
+      "fix": 1,
+      "perf": 0,
+      "refactor": 0,
+      "test": 0
+    }
+  },
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1,
+  "week": "2026-W11",
+  "week_of": "2026-03-09",
+  "work": {
+    "available": true,
+    "breakdown": {
+      "counts": {
+        "chore": 0,
+        "feat": 1,
+        "fix": 1,
+        "perf": 0,
+        "refactor": 0,
+        "test": 0
+      },
+      "customer_facing_pct": 100,
+      "overhead_pct": 0,
+      "total": 2
+    },
+    "chart": [
+      "feat     \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 1 (50%)",
+      "fix      \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 1 (50%)"
+    ],
+    "excluded_by_label": [
+      {
+        "assignee": "carol",
+        "key": "ENG-104",
+        "title": "Dashboard spacing tweaks"
+      }
+    ],
+    "external": [
+      {
+        "key": "ENG-117",
+        "title": "Docs for the old importer",
+        "who": "frank@example.com"
+      }
+    ],
+    "items": [
+      {
+        "assignee": "bob",
+        "basis": "label",
+        "category": "fix",
+        "key": "ENG-102",
+        "title": "Fix timeout on the report page",
+        "url": "https://tracker.example.com/ENG-102"
+      },
+      {
+        "assignee": "alice",
+        "basis": "prefix",
+        "category": "feat",
+        "key": "ENG-101",
+        "title": "feat: export reports to CSV",
+        "url": "https://tracker.example.com/ENG-101"
+      }
+    ],
+    "low_velocity": true,
+    "shipped_in_an_earlier_week": []
+  }
+}

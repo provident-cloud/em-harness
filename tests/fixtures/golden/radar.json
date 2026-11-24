@@ -1,0 +1,636 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "baselines": [
+    {
+      "anomalous": true,
+      "baseline": {
+        "center": 201.875,
+        "method": "mean_std",
+        "n": 8,
+        "spread": 7.0394
+      },
+      "deviation": 16.78,
+      "drift": false,
+      "explanation": "api_p95_ms 320 ms vs baseline 201.875 ms \u00b1 7.0394 (mean_std, n=8): +16.8 deviations, past the 1.5 threshold",
+      "key": "api_p95_ms",
+      "status": "high",
+      "value": 320.0
+    },
+    {
+      "anomalous": true,
+      "baseline": {
+        "center": 0.125,
+        "method": "mean_std",
+        "n": 8,
+        "spread": 0.3536
+      },
+      "deviation": 5.3,
+      "drift": false,
+      "explanation": "pages_7d 2 pages vs baseline 0.125 pages \u00b1 0.3536 (mean_std, n=8): +5.3 deviations, past the 1.5 threshold",
+      "key": "pages_7d",
+      "status": "high",
+      "value": 2
+    }
+  ],
+  "beliefs": {
+    "commitments": [
+      {
+        "created_at": "2026-03-01T15:00:00Z",
+        "due_date": "2026-03-06",
+        "expires_at": null,
+        "id": "cmt-1",
+        "needs_review": false,
+        "overdue": true,
+        "owner_id": "carol",
+        "review_by": null,
+        "source": "manual",
+        "stakeholder": "Initech",
+        "status": "open",
+        "subject": null,
+        "title": "API v2 beta for Initech"
+      }
+    ],
+    "predictions_to_grade": [
+      {
+        "created_at": "2026-03-01T15:00:00Z",
+        "expires_at": null,
+        "id": "pred-1",
+        "needs_review": false,
+        "overdue": true,
+        "probability": 0.6,
+        "resolve_by": "2026-03-10",
+        "review_by": null,
+        "source": "manual",
+        "statement": "Query engine migration lands by its target",
+        "status": "open",
+        "subject": null
+      }
+    ],
+    "risks": [
+      {
+        "created_at": "2026-03-01T15:00:00Z",
+        "detail": null,
+        "expires_at": null,
+        "id": "risk-1",
+        "likelihood": null,
+        "needs_review": true,
+        "overdue": false,
+        "owner_id": "bob",
+        "review_by": "2026-03-10",
+        "severity": "high",
+        "source": "manual",
+        "status": "open",
+        "subject": null,
+        "title": "Single person knows the ingest deploy"
+      }
+    ],
+    "team_state": [
+      {
+        "aspect": "time_off",
+        "created_at": "2026-03-01T15:00:00Z",
+        "expires_at": "2026-03-19T15:00:00Z",
+        "id": "state-1",
+        "member_id": "alice",
+        "needs_review": false,
+        "overdue": false,
+        "review_by": null,
+        "source": "manual",
+        "status": "open",
+        "value": "out 16-18 March"
+      }
+    ]
+  },
+  "chat": {
+    "available": true,
+    "channels": [
+      {
+        "channel": "team",
+        "human_24h": 2,
+        "scope": "internal",
+        "total_24h": 2
+      },
+      {
+        "channel": "triage",
+        "human_24h": 1,
+        "scope": "cross-team",
+        "total_24h": 1
+      },
+      {
+        "channel": "alerts",
+        "human_24h": 0,
+        "scope": "members",
+        "total_24h": 1
+      }
+    ],
+    "coverage_line": "Chat: 2/2 channels with new traffic",
+    "with_new_human_traffic": [
+      "team",
+      "triage"
+    ]
+  },
+  "commitments": {
+    "active": [
+      {
+        "assignee": null,
+        "days_until_due": 30,
+        "due_date": "2026-04-10",
+        "flags": [
+          "unassigned",
+          "start_soon"
+        ],
+        "key": "ENG-106",
+        "legacy_only": false,
+        "must_start_by": "2026-03-13",
+        "severity": "amber",
+        "size": "L",
+        "stakeholder": {
+          "name": "Initech",
+          "tier": "tier_1"
+        },
+        "state": "Todo",
+        "state_type": "unstarted",
+        "title": "Rate limiting for the Initech API",
+        "url": "https://tracker.example.com/ENG-106",
+        "weeks": 3.0
+      },
+      {
+        "assignee": "alice",
+        "days_until_due": 16,
+        "due_date": "2026-03-27",
+        "flags": [
+          "on_track"
+        ],
+        "key": "ENG-105",
+        "legacy_only": false,
+        "must_start_by": "2026-03-06",
+        "severity": "green",
+        "size": "M",
+        "stakeholder": {
+          "name": "Globex",
+          "tier": "tier_1"
+        },
+        "state": "In Progress",
+        "state_type": "started",
+        "title": "Cache warmup for Globex reports",
+        "url": "https://tracker.example.com/ENG-105",
+        "weeks": 2.0
+      }
+    ],
+    "available": true,
+    "suggestions": []
+  },
+  "consume": {
+    "consumer": "radar",
+    "period": "2026-03-11"
+  },
+  "delegations": [
+    {
+      "action": "Write the ingest runbook",
+      "activity": {
+        "evidence": [],
+        "level": "none"
+      },
+      "assignee_id": "bob",
+      "days_left": -5,
+      "due_date": "2026-03-06",
+      "follow_up": "overdue",
+      "id": "d-01e6",
+      "issue_key": "ENG-107",
+      "priority": "normal"
+    },
+    {
+      "action": "Share the cache warmup plan",
+      "activity": {
+        "evidence": [
+          "open change api#41",
+          "chat in team"
+        ],
+        "level": "in_progress"
+      },
+      "assignee_id": "alice",
+      "days_left": 0,
+      "due_date": "2026-03-11",
+      "follow_up": "due_soon",
+      "id": "d-c2c0",
+      "issue_key": "ENG-105",
+      "priority": "normal"
+    }
+  ],
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "mode": "scan",
+  "notes": [
+    {
+      "flag": "risk",
+      "id": "n-1c910d7ed3",
+      "text": "Vendor SDK is deprecated in April",
+      "ts": "2026-03-09T15:00:00Z"
+    },
+    {
+      "flag": "decision",
+      "id": "n-2bec88a55b",
+      "issues": [
+        "ENG-101"
+      ],
+      "people_raw": [
+        "alice"
+      ],
+      "person_ids": [
+        "alice"
+      ],
+      "text": "Ship CSV export behind a flag first",
+      "ts": "2026-03-09T16:00:00Z"
+    },
+    {
+      "flag": "signal",
+      "id": "n-19bf8d0901",
+      "issues": [
+        "ENG-112"
+      ],
+      "text": "Hooli asked about the export ETA",
+      "ts": "2026-03-10T17:00:00Z"
+    }
+  ],
+  "patterns": [
+    {
+      "confidence": "high",
+      "member": "erin",
+      "pattern": "quiet_member",
+      "sources": 3,
+      "working_days_idle": {
+        "chat": null,
+        "code": 5,
+        "tracker": 4
+      }
+    },
+    {
+      "age_days": 19,
+      "author": "carol",
+      "pattern": "stale_change",
+      "ref": "api#30",
+      "status": "changes_requested"
+    },
+    {
+      "escalated_pages_7d": 2,
+      "escalated_to": [
+        "bob"
+      ],
+      "member": "alice",
+      "pattern": "escalation_gap"
+    },
+    {
+      "firing": 2,
+      "mute_expiring": [
+        "Disk usage"
+      ],
+      "muted": 2,
+      "muted_over_30d": [
+        "Cert expiry"
+      ],
+      "pattern": "monitor_mutes"
+    },
+    {
+      "by": "alice",
+      "days": 14,
+      "from": "2026-03-07",
+      "pattern": "target_moved",
+      "project": "Query Engine Migration",
+      "to": "2026-03-21"
+    },
+    {
+      "channel": "triage",
+      "pattern": "unanswered_thread",
+      "permalink": "https://chat.example.com/p2",
+      "text": "Can someone look at the export numbers for Hooli?",
+      "who": "UOTHER"
+    },
+    {
+      "drivers": [
+        "1 people over the WIP limit",
+        "2 stale in-progress items"
+      ],
+      "pattern": "flow",
+      "stale_wip": [
+        "ENG-107",
+        "ENG-118"
+      ],
+      "status": "watch"
+    }
+  ],
+  "portfolio": {
+    "available": true,
+    "other_in_flight": [],
+    "quarter": {
+      "days_remaining": 20,
+      "end": "2026-03-31",
+      "pct_elapsed": 78,
+      "period": "2026-Q1",
+      "start": "2026-01-01"
+    },
+    "roadmap": [
+      {
+        "first_target": "2026-03-06",
+        "lead": "carol",
+        "name": "Public API v2",
+        "pct": 40,
+        "rag": "red",
+        "reason": "5d past target at 40%",
+        "secondary": null,
+        "slip_days": 0,
+        "target": "2026-03-06"
+      },
+      {
+        "first_target": "2026-03-07",
+        "lead": "alice",
+        "name": "Query Engine Migration",
+        "pct": 60,
+        "rag": "amber",
+        "reason": "target in 10d at 60%",
+        "secondary": "bob",
+        "slip_days": 14,
+        "target": "2026-03-21"
+      }
+    ]
+  },
+  "skill": "radar",
+  "tiers": [
+    {
+      "items": [
+        {
+          "dominant": "strategic",
+          "forces": {
+            "decay": 3,
+            "leverage": 1,
+            "risk": 3,
+            "strategic": 3,
+            "surprise": 0
+          },
+          "kind": "promise",
+          "owner": "carol",
+          "ref": "cmt-1",
+          "score": 10.0,
+          "tier": "act_now",
+          "tier_label": "Act now",
+          "title": "API v2 beta for Initech",
+          "why": "promised to Initech by 2026-03-06"
+        },
+        {
+          "dominant": "risk",
+          "forces": {
+            "decay": 3,
+            "leverage": 2,
+            "risk": 3,
+            "strategic": 2,
+            "surprise": 0
+          },
+          "kind": "delegation",
+          "ref": "d-01e6",
+          "score": 10.0,
+          "tier": "act_now",
+          "tier_label": "Act now",
+          "title": "bob: Write the ingest runbook",
+          "why": "overdue (-5d), activity none"
+        }
+      ],
+      "key": "act_now",
+      "label": "Act now",
+      "min_score": 10.0
+    },
+    {
+      "items": [
+        {
+          "assignee": null,
+          "dominant": "strategic",
+          "forces": {
+            "decay": 2,
+            "leverage": 0,
+            "risk": 2,
+            "strategic": 3,
+            "surprise": 0
+          },
+          "kind": "commitment",
+          "must_start_by": "2026-03-13",
+          "ref": "ENG-106",
+          "score": 7.0,
+          "tier": "strategic",
+          "tier_label": "Strategic",
+          "title": "Rate limiting for the Initech API",
+          "why": "unassigned, start_soon"
+        },
+        {
+          "dominant": "strategic",
+          "forces": {
+            "decay": 2,
+            "leverage": 0,
+            "risk": 2,
+            "strategic": 3,
+            "surprise": 0
+          },
+          "kind": "project",
+          "lead": "carol",
+          "ref": "Public API v2",
+          "score": 7.0,
+          "tier": "strategic",
+          "tier_label": "Strategic",
+          "title": "Public API v2",
+          "url": "https://tracker.example.com/p2",
+          "why": "red: 5d past target at 40%"
+        },
+        {
+          "dominant": "risk",
+          "forces": {
+            "decay": 2,
+            "leverage": 0,
+            "risk": 3,
+            "strategic": 0,
+            "surprise": 1
+          },
+          "kind": "slo",
+          "ref": "API availability",
+          "score": 6.0,
+          "tier": "strategic",
+          "tier_label": "Strategic",
+          "title": "API availability",
+          "why": "error budget overspent (-5.0% left)"
+        },
+        {
+          "author": "alice",
+          "dominant": "leverage",
+          "forces": {
+            "decay": 2,
+            "leverage": 3,
+            "risk": 0,
+            "strategic": 1,
+            "surprise": 0
+          },
+          "kind": "review",
+          "ref": "api#41",
+          "score": 6.0,
+          "tier": "strategic",
+          "tier_label": "Strategic",
+          "title": "ENG-105 cache warmup",
+          "url": "https://git.example.com/acme/api/pull/41",
+          "why": "your review requested 51h ago"
+        }
+      ],
+      "key": "strategic",
+      "label": "Strategic",
+      "min_score": 6.0
+    },
+    {
+      "items": [
+        {
+          "dominant": "surprise",
+          "forces": {
+            "decay": 0,
+            "leverage": 0,
+            "risk": 1,
+            "strategic": 0,
+            "surprise": 3
+          },
+          "kind": "anomaly",
+          "ref": "api_p95_ms",
+          "score": 4.0,
+          "tier": "maintain",
+          "tier_label": "Maintain",
+          "title": "api_p95_ms",
+          "why": "api_p95_ms 320 ms vs baseline 201.875 ms \u00b1 7.0394 (mean_std, n=8): +16.8 deviations, past the 1.5 threshold"
+        },
+        {
+          "dominant": "surprise",
+          "forces": {
+            "decay": 0,
+            "leverage": 0,
+            "risk": 1,
+            "strategic": 0,
+            "surprise": 3
+          },
+          "kind": "anomaly",
+          "ref": "pages_7d",
+          "score": 4.0,
+          "tier": "maintain",
+          "tier_label": "Maintain",
+          "title": "pages_7d",
+          "why": "pages_7d 2 pages vs baseline 0.125 pages \u00b1 0.3536 (mean_std, n=8): +5.3 deviations, past the 1.5 threshold"
+        },
+        {
+          "dominant": "risk",
+          "forces": {
+            "decay": 1,
+            "leverage": 0,
+            "risk": 2,
+            "strategic": 0,
+            "surprise": 0
+          },
+          "kind": "monitor",
+          "ref": "API p95 latency",
+          "score": 3.0,
+          "tier": "maintain",
+          "tier_label": "Maintain",
+          "title": "API p95 latency",
+          "why": "monitor alert"
+        },
+        {
+          "dominant": "strategic",
+          "forces": {
+            "decay": 0,
+            "leverage": 0,
+            "risk": 1,
+            "strategic": 2,
+            "surprise": 0
+          },
+          "kind": "project",
+          "lead": "alice",
+          "ref": "Query Engine Migration",
+          "score": 3.0,
+          "tier": "maintain",
+          "tier_label": "Maintain",
+          "title": "Query Engine Migration",
+          "url": "https://tracker.example.com/p1",
+          "why": "amber: target in 10d at 60%"
+        }
+      ],
+      "key": "maintain",
+      "label": "Maintain",
+      "min_score": 3.0
+    },
+    {
+      "items": [
+        {
+          "dominant": "risk",
+          "forces": {
+            "decay": 1,
+            "leverage": 0,
+            "risk": 1,
+            "strategic": 0,
+            "surprise": 0
+          },
+          "kind": "monitor",
+          "ref": "Queue depth",
+          "score": 2.0,
+          "tier": "noted",
+          "tier_label": "Noted",
+          "title": "Queue depth",
+          "why": "monitor warn"
+        },
+        {
+          "dominant": "risk",
+          "forces": {
+            "decay": 1,
+            "leverage": 0,
+            "risk": 1,
+            "strategic": 0,
+            "surprise": 0
+          },
+          "kind": "delegation",
+          "ref": "d-c2c0",
+          "score": 2.0,
+          "tier": "noted",
+          "tier_label": "Noted",
+          "title": "alice: Share the cache warmup plan",
+          "why": "due_soon (+0d), activity in_progress"
+        }
+      ],
+      "key": "noted",
+      "label": "Noted",
+      "min_score": 0.0
+    }
+  ],
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1,
+  "week": "2026-W11"
+}

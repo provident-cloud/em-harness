@@ -1,0 +1,316 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "consume": {
+    "consumer": "backlog-gardener",
+    "period": "2026-03-11"
+  },
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "guardrails": [
+    "close and cancel are proposals: read the comments live and get approval",
+    "never auto-close a duplicate; surface the pair",
+    "prefer hold over close while a thread is active"
+  ],
+  "mode": "triage",
+  "skill": "backlog",
+  "today": "2026-03-11",
+  "triage": {
+    "available": true,
+    "duplicate_corpus": [
+      {
+        "key": "ENG-105",
+        "title": "Cache warmup for Globex reports"
+      },
+      {
+        "key": "ENG-106",
+        "title": "Rate limiting for the Initech API"
+      },
+      {
+        "key": "ENG-107",
+        "title": "Investigate flaky ingest job"
+      },
+      {
+        "key": "ENG-108",
+        "title": "Backfill job for old exports"
+      },
+      {
+        "key": "ENG-109",
+        "title": "Retry policy for webhooks"
+      },
+      {
+        "key": "ENG-110",
+        "title": "Ingest metrics dashboard"
+      },
+      {
+        "key": "ENG-114",
+        "title": "Old idea nobody picked up"
+      },
+      {
+        "key": "ENG-115",
+        "title": "Support single sign-on for Umbrella"
+      },
+      {
+        "key": "ENG-116",
+        "title": "test: end-to-end coverage for exports"
+      },
+      {
+        "key": "ENG-118",
+        "title": "Webhook signing"
+      }
+    ],
+    "lanes": [
+      {
+        "avg_age_days": null,
+        "escalate_to": "dana",
+        "label": "frontend",
+        "lane": "frontend",
+        "notify": "carol",
+        "past_escalation": [],
+        "stale": 0,
+        "total": 0,
+        "unassigned": 0
+      }
+    ],
+    "needs_info": [
+      {
+        "age_days": 19,
+        "assignee": null,
+        "key": "ENG-113",
+        "labels": [
+          "needs-info"
+        ],
+        "notes": [],
+        "priority": 3,
+        "proposal": {
+          "reasons": [
+            "needs info for 17d (>= 14d)"
+          ],
+          "requires": [
+            "comments_read_live",
+            "human_approval"
+          ],
+          "route": "auto_close_candidate"
+        },
+        "score": null,
+        "stakeholder": null,
+        "state": "Triage",
+        "title": "Something is off with numbers",
+        "url": "https://tracker.example.com/ENG-113"
+      }
+    ],
+    "queue": [
+      {
+        "age_days": 1,
+        "assignee": null,
+        "key": "ENG-112",
+        "labels": [],
+        "notes": [
+          {
+            "flag": "signal",
+            "id": "n-19bf8d0901",
+            "issues": [
+              "ENG-112"
+            ],
+            "text": "Hooli asked about the export ETA",
+            "ts": "2026-03-10T17:00:00Z"
+          }
+        ],
+        "priority": 2,
+        "proposal": {
+          "reasons": [
+            "completeness not judged yet"
+          ],
+          "route": "needs_review"
+        },
+        "score": null,
+        "stakeholder": {
+          "impact": 3.0,
+          "name": "Hooli",
+          "tier": "tier_2"
+        },
+        "state": "Triage",
+        "title": "Export fails for Hooli workspaces",
+        "url": "https://tracker.example.com/ENG-112"
+      },
+      {
+        "age_days": 19,
+        "assignee": null,
+        "key": "ENG-113",
+        "labels": [
+          "needs-info"
+        ],
+        "notes": [],
+        "priority": 3,
+        "proposal": {
+          "reasons": [
+            "needs info for 17d (>= 14d)"
+          ],
+          "requires": [
+            "comments_read_live",
+            "human_approval"
+          ],
+          "route": "auto_close_candidate"
+        },
+        "score": null,
+        "stakeholder": null,
+        "state": "Triage",
+        "title": "Something is off with numbers",
+        "url": "https://tracker.example.com/ENG-113"
+      }
+    ],
+    "scoring_inputs": {
+      "decay": [
+        {
+          "max_days": 14,
+          "multiplier": 1.0
+        },
+        {
+          "max_days": 28,
+          "multiplier": 0.9
+        },
+        {
+          "max_days": 56,
+          "multiplier": 0.7
+        },
+        {
+          "max_days": 84,
+          "multiplier": 0.5
+        }
+      ],
+      "goals": [
+        {
+          "group": "Query Engine Migration",
+          "north_star": "Every report runs on the new engine with matching results",
+          "project": "Query Engine Migration"
+        },
+        {
+          "group": "Public API v2",
+          "north_star": "Partners integrate without a support ticket",
+          "project": "Public API v2"
+        }
+      ],
+      "labels": {
+        "agent_ready": "agent-ready",
+        "auto_close_candidate": "auto-close-candidate",
+        "bug": "Bug",
+        "estimation_needed": "needs-estimate",
+        "feature": "Feature",
+        "frontend": "frontend",
+        "needs_info": "needs-info",
+        "operational": "operational",
+        "tech_debt": "Tech Debt"
+      },
+      "required_dimensions": {
+        "bug": [
+          "problem",
+          "impact",
+          "end_state",
+          "context",
+          "reproduction"
+        ],
+        "feature": [
+          "problem",
+          "impact",
+          "end_state",
+          "context"
+        ],
+        "operational": [
+          "problem",
+          "end_state",
+          "context"
+        ],
+        "tech_debt": [
+          "problem",
+          "end_state",
+          "context"
+        ]
+      },
+      "stakeholder_tiers": [
+        {
+          "impact": 5.0,
+          "members": [
+            "Globex",
+            "Initech"
+          ],
+          "name": "tier_1"
+        },
+        {
+          "impact": 3.0,
+          "members": [
+            "Umbrella",
+            "Hooli"
+          ],
+          "name": "tier_2"
+        }
+      ],
+      "weights": {
+        "alignment": 0.8,
+        "effort_divisor": 1.0,
+        "impact": 1.0,
+        "urgency": 1.0
+      }
+    },
+    "stale_backlog": [
+      {
+        "age_days": 130,
+        "assignee": null,
+        "key": "ENG-114",
+        "labels": [],
+        "notes": [],
+        "priority": 3,
+        "proposal": {
+          "reasons": [
+            "in backlog 131d, unassigned, untouched 101d"
+          ],
+          "requires": [
+            "comments_read_live",
+            "human_approval"
+          ],
+          "route": "auto_close_candidate"
+        },
+        "score": 0.2,
+        "stakeholder": null,
+        "state": "Backlog",
+        "title": "Old idea nobody picked up",
+        "url": "https://tracker.example.com/ENG-114"
+      }
+    ],
+    "suggested_model_tier": "standard",
+    "work_needing_first_score": 1
+  },
+  "unavailable": [],
+  "version": 1
+}

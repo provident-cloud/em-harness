@@ -16,6 +16,8 @@ from . import home as homemod
 
 
 def json_default(value: Any) -> Any:
+    if isinstance(value, dt.datetime) and value.tzinfo is not None:
+        return value.astimezone(dt.timezone.utc).isoformat().replace("+00:00", "Z")
     if isinstance(value, (dt.date, dt.datetime)):
         return value.isoformat()
     return str(value)

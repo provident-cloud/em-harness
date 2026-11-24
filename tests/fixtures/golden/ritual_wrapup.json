@@ -1,0 +1,144 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "consume": null,
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "groups_note": null,
+  "mode": "wrapup",
+  "since": "2026-03-09T05:00:00Z",
+  "skill": "ritual",
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1,
+  "wrapup": {
+    "available": true,
+    "groups": [
+      {
+        "group": "Query Engine Migration",
+        "not_shipped": [
+          {
+            "assignee": "alice",
+            "key": "ENG-105",
+            "state": "In Progress",
+            "title": "Cache warmup for Globex reports"
+          }
+        ],
+        "shipped": [
+          {
+            "by": "bob",
+            "ref": "ingest#12",
+            "title": "fix: ENG-102 report timeout"
+          },
+          {
+            "by": "alice",
+            "ref": "infra#3",
+            "title": "perf: batch ingest writes"
+          },
+          {
+            "by": "alice",
+            "ref": "api#40",
+            "title": "feat: ENG-101 csv export"
+          },
+          {
+            "by": "alice",
+            "ref": "web#5",
+            "title": "chore: bump dependencies"
+          },
+          {
+            "assignee": "bob",
+            "key": "ENG-102",
+            "state": "Done",
+            "title": "Fix timeout on the report page"
+          },
+          {
+            "assignee": "alice",
+            "key": "ENG-101",
+            "state": "Done",
+            "title": "feat: export reports to CSV"
+          }
+        ]
+      },
+      {
+        "group": "Public API v2",
+        "not_shipped": [],
+        "shipped": [
+          {
+            "assignee": "carol",
+            "key": "ENG-104",
+            "state": "Done",
+            "title": "Dashboard spacing tweaks"
+          }
+        ]
+      },
+      {
+        "group": "Quality",
+        "not_shipped": [],
+        "shipped": []
+      }
+    ],
+    "next_week_scope": [],
+    "status_update_nudge": [
+      {
+        "days_since_update": null,
+        "lead": "carol",
+        "project": "Public API v2",
+        "url": "https://tracker.example.com/p2"
+      },
+      {
+        "days_since_update": 9,
+        "lead": "alice",
+        "project": "Query Engine Migration",
+        "url": "https://tracker.example.com/p1"
+      }
+    ],
+    "wins": {
+      "kudos": [
+        {
+          "flag": "kudos",
+          "id": "n-adf4446b60",
+          "people_raw": [
+            "carol"
+          ],
+          "person_ids": [
+            "carol"
+          ],
+          "text": "Untangled the auth migration review backlog",
+          "ts": "2026-03-10T20:00:00Z"
+        }
+      ]
+    }
+  }
+}

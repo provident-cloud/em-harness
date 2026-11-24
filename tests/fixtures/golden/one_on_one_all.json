@@ -1,0 +1,176 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "member": "all",
+  "skill": "one-on-one",
+  "sweep": [
+    {
+      "concern_count": 0,
+      "concerns": {
+        "ancient_change": [],
+        "changes_requested": [],
+        "false_wip": [],
+        "stale_draft": [],
+        "stale_ready": []
+      },
+      "highlights": {
+        "large_changes": [
+          "api#40 (+1200)"
+        ]
+      },
+      "last_one_on_one": {
+        "date": "2026-03-04",
+        "days_ago": 7,
+        "open_action_items": 1
+      },
+      "member": "alice",
+      "status": "clean",
+      "throughput": {
+        "items_done": 2,
+        "max_additions": 1200,
+        "merged": 4,
+        "repos": 3,
+        "window_days": 14
+      },
+      "wip": 1
+    },
+    {
+      "concern_count": 1,
+      "concerns": {
+        "ancient_change": [],
+        "changes_requested": [],
+        "false_wip": [],
+        "stale_draft": [
+          {
+            "age_days": 38,
+            "author": "bob",
+            "number": 7,
+            "repo": "web",
+            "status": "draft",
+            "title": "ENG-108 backfill draft",
+            "url": "https://git.example.com/acme/web/pull/7"
+          }
+        ],
+        "stale_ready": []
+      },
+      "highlights": {
+        "large_changes": []
+      },
+      "last_one_on_one": null,
+      "member": "bob",
+      "status": "concern",
+      "throughput": {
+        "items_done": 1,
+        "max_additions": 50,
+        "merged": 2,
+        "repos": 2,
+        "window_days": 14
+      },
+      "wip": 4
+    },
+    {
+      "concern_count": 2,
+      "concerns": {
+        "ancient_change": [],
+        "changes_requested": [
+          {
+            "age_days": 19,
+            "author": "carol",
+            "number": 30,
+            "repo": "api",
+            "status": "changes_requested",
+            "title": "Token refresh rework",
+            "url": "https://git.example.com/acme/api/pull/30"
+          }
+        ],
+        "false_wip": [],
+        "stale_draft": [],
+        "stale_ready": [
+          {
+            "category": "in_progress",
+            "idle_days": 9,
+            "key": "ENG-118",
+            "state": "Ready to Release",
+            "title": "Webhook signing",
+            "url": "https://tracker.example.com/ENG-118"
+          }
+        ]
+      },
+      "highlights": {
+        "large_changes": []
+      },
+      "last_one_on_one": null,
+      "member": "carol",
+      "status": "concern",
+      "throughput": {
+        "items_done": 1,
+        "max_additions": 0,
+        "merged": 0,
+        "repos": 0,
+        "window_days": 14
+      },
+      "wip": 1
+    },
+    {
+      "concern_count": 0,
+      "concerns": {
+        "ancient_change": [],
+        "changes_requested": [],
+        "false_wip": [],
+        "stale_draft": [],
+        "stale_ready": []
+      },
+      "highlights": {
+        "large_changes": []
+      },
+      "last_one_on_one": null,
+      "member": "erin",
+      "status": "quiet",
+      "throughput": {
+        "items_done": 0,
+        "max_additions": 0,
+        "merged": 0,
+        "repos": 0,
+        "window_days": 14
+      },
+      "wip": 1
+    }
+  ],
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1
+}

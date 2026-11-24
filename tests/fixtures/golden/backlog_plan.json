@@ -1,0 +1,138 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "capacity_weeks": 6.0,
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "mode": "plan",
+  "plan": {
+    "available": true,
+    "big_rock": {
+      "agent_ready": false,
+      "effort": 4,
+      "effort_days": 7.5,
+      "key": "ENG-106",
+      "project": null,
+      "score": 12.0,
+      "title": "Rate limiting for the Initech API"
+    },
+    "capacity": {
+      "available_days": 20.0,
+      "buffer_weeks": 1.0,
+      "carry_weeks": 0.0,
+      "committed_days": 13.0,
+      "gross_weeks": 6.0,
+      "oncall_tax_weeks": 1.0,
+      "unallocated_days": 7.0
+    },
+    "carry_through": [
+      {
+        "assignee": "alice",
+        "effort": null,
+        "key": "ENG-105"
+      },
+      {
+        "assignee": "bob",
+        "effort": null,
+        "key": "ENG-107"
+      },
+      {
+        "assignee": "bob",
+        "effort": null,
+        "key": "ENG-108"
+      },
+      {
+        "assignee": "bob",
+        "effort": null,
+        "key": "ENG-109"
+      },
+      {
+        "assignee": "bob",
+        "effort": null,
+        "key": "ENG-110"
+      },
+      {
+        "assignee": "erin",
+        "effort": null,
+        "key": "ENG-116"
+      },
+      {
+        "assignee": "carol",
+        "effort": null,
+        "key": "ENG-118"
+      }
+    ],
+    "deprioritized": [],
+    "next_cycle": null,
+    "oncall": [
+      {
+        "ends_at": "2026-03-16T14:00:00Z",
+        "member": "alice",
+        "starts_at": "2026-03-09T14:00:00Z"
+      },
+      {
+        "ends_at": "2026-03-23T14:00:00Z",
+        "member": "carol",
+        "starts_at": "2026-03-16T14:00:00Z"
+      }
+    ],
+    "quick_wins": [],
+    "recommended": [
+      {
+        "agent_ready": false,
+        "effort": 3,
+        "effort_days": 4.0,
+        "key": "ENG-115",
+        "project": null,
+        "score": 4.8,
+        "title": "Support single sign-on for Umbrella"
+      },
+      {
+        "agent_ready": false,
+        "effort": 2,
+        "effort_days": 1.5,
+        "key": "ENG-114",
+        "project": null,
+        "score": 0.2,
+        "title": "Old idea nobody picked up"
+      }
+    ],
+    "unscored": []
+  },
+  "skill": "backlog",
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1
+}

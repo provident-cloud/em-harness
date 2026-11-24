@@ -498,6 +498,32 @@ CREATE TABLE IF NOT EXISTS weekly_snapshots (
   source   VARCHAR       -- computed | manual
 );
 
+-- ---------------------------------------------------------------- backlog scores
+--
+-- The gardener's judgments per work item (factor values) and the score code
+-- computed from them (scoring/backlog.py). One current row per key; rescoring
+-- replaces it. Written by `emh backlog score`.
+
+CREATE TABLE IF NOT EXISTS backlog_scores (
+  key                VARCHAR PRIMARY KEY,
+  impact             INTEGER,
+  urgency            INTEGER,
+  alignment          INTEGER,
+  effort             INTEGER,
+  agent_ready        BOOLEAN,
+  classification     VARCHAR,     -- bug | feature | tech_debt | operational
+  stakeholder        VARCHAR,
+  age_days           INTEGER,
+  decay              DOUBLE,
+  computed           DOUBLE,
+  override           DOUBLE,      -- a human's score; wins over computed
+  score              DOUBLE,
+  flagged_for_review BOOLEAN,
+  first_scored_at    TIMESTAMPTZ,
+  scored_at          TIMESTAMPTZ,
+  source             VARCHAR
+);
+
 -- ---------------------------------------------------------------- views
 
 -- Latest overall run per source.

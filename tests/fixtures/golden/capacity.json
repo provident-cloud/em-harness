@@ -1,0 +1,381 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "capacity": {
+    "committed_in_progress_weeks": 2.0,
+    "time_off_not_subtracted": [
+      "alice"
+    ],
+    "weeks": [
+      {
+        "gross": 4.0,
+        "net": 2.0,
+        "oncall": [
+          "alice",
+          "carol"
+        ],
+        "oncall_tax": 1.0,
+        "over_capacity": false,
+        "over_wip": 1.0,
+        "over_wip_members": [
+          "bob"
+        ],
+        "time_off": 0.0,
+        "week": 0
+      },
+      {
+        "gross": 4.0,
+        "net": 2.5,
+        "oncall": [
+          "carol"
+        ],
+        "oncall_tax": 0.5,
+        "over_capacity": false,
+        "over_wip": 1.0,
+        "over_wip_members": [
+          "bob"
+        ],
+        "time_off": 0.0,
+        "week": 1
+      }
+    ]
+  },
+  "commitments": [
+    {
+      "assignee": null,
+      "days_until_due": 30,
+      "due_date": "2026-04-10",
+      "flags": [
+        "unassigned",
+        "start_soon"
+      ],
+      "key": "ENG-106",
+      "legacy_only": false,
+      "must_start_by": "2026-03-13",
+      "severity": "amber",
+      "size": "L",
+      "stakeholder": {
+        "name": "Initech",
+        "tier": "tier_1"
+      },
+      "state": "Todo",
+      "state_type": "unstarted",
+      "title": "Rate limiting for the Initech API",
+      "url": "https://tracker.example.com/ENG-106",
+      "weeks": 3.0
+    },
+    {
+      "assignee": "alice",
+      "days_until_due": 16,
+      "due_date": "2026-03-27",
+      "flags": [
+        "on_track"
+      ],
+      "key": "ENG-105",
+      "legacy_only": false,
+      "must_start_by": "2026-03-06",
+      "severity": "green",
+      "size": "M",
+      "stakeholder": {
+        "name": "Globex",
+        "tier": "tier_1"
+      },
+      "state": "In Progress",
+      "state_type": "started",
+      "title": "Cache warmup for Globex reports",
+      "url": "https://tracker.example.com/ENG-105",
+      "weeks": 2.0
+    }
+  ],
+  "cycle": {
+    "ends_at": "2026-03-16T15:00:00Z",
+    "number": 12
+  },
+  "decision_queue": [
+    {
+      "due_date": "2026-04-10",
+      "key": "ENG-106",
+      "kind": "unassigned",
+      "prompt": "no owner (due 2026-04-10)",
+      "stakeholder": {
+        "name": "Initech",
+        "tier": "tier_1"
+      },
+      "title": "Rate limiting for the Initech API"
+    }
+  ],
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "group_board": {
+    "groups": [
+      {
+        "commitments": [
+          {
+            "also_in": [],
+            "assignee": "alice",
+            "key": "ENG-105",
+            "title": "Cache warmup for Globex reports"
+          }
+        ],
+        "goal_project": "Query Engine Migration",
+        "goal_status": "Execution 40%",
+        "group": "Query Engine Migration",
+        "members": [
+          "alice",
+          "bob"
+        ],
+        "primary": "alice",
+        "secondary": "bob",
+        "standing": false,
+        "status": {
+          "projects": [
+            "Query Engine Migration"
+          ],
+          "rag": "amber",
+          "reason": "Query Engine Migration: target in 10d at 60%"
+        }
+      },
+      {
+        "commitments": [],
+        "goal_project": "Public API v2",
+        "goal_status": "Planning",
+        "group": "Public API v2",
+        "members": [
+          "carol"
+        ],
+        "primary": "carol",
+        "secondary": null,
+        "standing": false,
+        "status": {
+          "projects": [
+            "Public API v2"
+          ],
+          "rag": "red",
+          "reason": "Public API v2: 5d past target at 40%"
+        }
+      },
+      {
+        "commitments": [],
+        "goal_project": null,
+        "goal_status": null,
+        "group": "Quality",
+        "members": [
+          "erin"
+        ],
+        "primary": "erin",
+        "secondary": null,
+        "standing": true,
+        "status": {
+          "projects": [],
+          "rag": "amber",
+          "reason": "no active tracker project matched this group"
+        }
+      }
+    ],
+    "needs_commitment_label": [],
+    "note": null,
+    "period": "2026-Q1",
+    "unrouted": [
+      "ENG-106"
+    ]
+  },
+  "in_flight": [
+    {
+      "excluded": false,
+      "items": [
+        "ENG-105 Cache warmup for Globex reports"
+      ],
+      "load": "available",
+      "member": "alice",
+      "oncall_weeks": [
+        0
+      ],
+      "time_off": "out 16-18 March",
+      "wip": 1
+    },
+    {
+      "excluded": false,
+      "items": [
+        "ENG-108 Backfill job for old exports",
+        "ENG-109 Retry policy for webhooks",
+        "ENG-110 Ingest metrics dashboard",
+        "ENG-107 Investigate flaky ingest job"
+      ],
+      "load": "over_limit",
+      "member": "bob",
+      "oncall_weeks": [],
+      "time_off": null,
+      "wip": 4
+    },
+    {
+      "excluded": false,
+      "items": [
+        "ENG-118 Webhook signing"
+      ],
+      "load": "available",
+      "member": "carol",
+      "oncall_weeks": [
+        0,
+        1
+      ],
+      "time_off": null,
+      "wip": 1
+    },
+    {
+      "excluded": false,
+      "items": [
+        "ENG-116 test: end-to-end coverage for expo\u2026"
+      ],
+      "load": "available",
+      "member": "erin",
+      "oncall_weeks": [],
+      "time_off": null,
+      "wip": 1
+    }
+  ],
+  "period": "2026-Q1",
+  "pull_list": {
+    "empty_reason": null,
+    "items": [
+      {
+        "assignee": null,
+        "key": "ENG-115",
+        "owner_wip": 1,
+        "priority": 2,
+        "score": 4.8,
+        "size": null,
+        "state": "Backlog",
+        "suggested_owner": "alice",
+        "title": "Support single sign-on for Umbrella",
+        "weeks": null
+      }
+    ],
+    "weeks_used": 0.0
+  },
+  "rag_board": {
+    "accuracy": {
+      "detail": [
+        {
+          "completed": "2026-02-20T15:00:00Z",
+          "date_moves": 2,
+          "days_late": 10,
+          "first_target": "2026-02-10",
+          "lead": null,
+          "project": "Legacy Cleanup"
+        },
+        {
+          "completed": "2026-01-30T15:00:00Z",
+          "date_moves": 1,
+          "days_late": -6,
+          "first_target": "2026-02-05",
+          "lead": null,
+          "project": "Search Revamp"
+        }
+      ],
+      "late": 1,
+      "mean_days_late": 2.0,
+      "median_days_late": 2.0,
+      "n": 2,
+      "on_time_or_early": 1
+    },
+    "available": true,
+    "date_moves": [
+      {
+        "by": "alice",
+        "days": 14,
+        "from": "2026-03-07",
+        "moved_on": "2026-03-10T15:00:00Z",
+        "project": "Query Engine Migration",
+        "to": "2026-03-21"
+      },
+      {
+        "by": "alice",
+        "days": null,
+        "from": null,
+        "moved_on": "2026-02-01T15:00:00Z",
+        "project": "Query Engine Migration",
+        "to": "2026-03-07"
+      }
+    ],
+    "empty_reason": null,
+    "rows": [
+      {
+        "first_target": "2026-03-06",
+        "lead": "carol",
+        "median_case_landing": "2026-03-08",
+        "open_items": 2,
+        "pct": 40,
+        "project": "Public API v2",
+        "rag": "red",
+        "reason": "5d past target at 40%",
+        "secondary": null,
+        "slip_days": 0,
+        "target": "2026-03-06",
+        "url": "https://tracker.example.com/p2"
+      },
+      {
+        "first_target": "2026-03-07",
+        "lead": "alice",
+        "median_case_landing": "2026-03-23",
+        "open_items": 2,
+        "pct": 60,
+        "project": "Query Engine Migration",
+        "rag": "amber",
+        "reason": "target in 10d at 60%",
+        "secondary": "bob",
+        "slip_days": 14,
+        "target": "2026-03-21",
+        "url": "https://tracker.example.com/p1"
+      }
+    ],
+    "single_threaded": [
+      "Public API v2"
+    ]
+  },
+  "skill": "capacity",
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1,
+  "watch": [
+    {
+      "key": "ENG-107",
+      "why": "in progress, untouched 14d"
+    },
+    {
+      "key": "ENG-118",
+      "why": "in progress, untouched 9d"
+    }
+  ]
+}

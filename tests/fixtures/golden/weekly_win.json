@@ -1,0 +1,194 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "candidates": [
+    {
+      "beats": {
+        "change": {
+          "reason": null,
+          "status": "pass"
+        },
+        "cost": {
+          "reconstructed": false,
+          "status": "pass"
+        },
+        "problem": {
+          "rule": "cite a source other than the fix itself",
+          "status": "needs_judgment"
+        },
+        "result": {
+          "allowed": "measured_or_projected",
+          "measure_after": "2026-03-09T18:00:00Z"
+        }
+      },
+      "cost": {
+        "baseline_date": "2026-03-02",
+        "customer": null,
+        "metric": "hours_per_week",
+        "source": "support lead",
+        "unit": "hours/week",
+        "value": 6.0
+      },
+      "join": {
+        "basis": "linked item ENG-102",
+        "changes": [
+          {
+            "by": "bob",
+            "ref": "ingest#12",
+            "title": "fix: ENG-102 report timeout"
+          }
+        ],
+        "items": [
+          {
+            "by": "bob",
+            "key": "ENG-102",
+            "title": "Fix timeout on the report page"
+          }
+        ],
+        "shipped_at": "2026-03-09T18:00:00Z"
+      },
+      "note": "n-9208b55598",
+      "problem": "Manual report reruns after timeouts"
+    }
+  ],
+  "consume": {
+    "consumer": "weekly-win",
+    "period": "2026-W11",
+    "when": "only for notes a nomination claims"
+  },
+  "failures_by_beat": {
+    "change": 0
+  },
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "ledger": {
+    "claimed": [],
+    "expired": [],
+    "open": [
+      {
+        "cost_baseline_date": "2026-03-02",
+        "cost_metric": "hours_per_week",
+        "cost_reconstructed": false,
+        "cost_source": "support lead",
+        "cost_unit": "hours/week",
+        "cost_value": 6.0,
+        "flag": "cost",
+        "id": "n-9208b55598",
+        "issues": [
+          "ENG-102"
+        ],
+        "text": "Manual report reruns after timeouts",
+        "ts": "2026-03-09T18:00:00Z"
+      }
+    ]
+  },
+  "max_nominations": 2,
+  "roadmap_line": {
+    "committed": 0,
+    "cycle": 12,
+    "done": 0
+  },
+  "shipped": {
+    "changes": [
+      {
+        "by": "alice",
+        "merged_at": "2026-03-03T15:00:00Z",
+        "ref": "api#38",
+        "title": "refactor: ENG-103 query builder"
+      },
+      {
+        "by": "bob",
+        "merged_at": "2026-03-04T15:00:00Z",
+        "ref": "api#39",
+        "title": "Fix login redirect"
+      },
+      {
+        "by": "bob",
+        "merged_at": "2026-03-09T16:00:00Z",
+        "ref": "ingest#12",
+        "title": "fix: ENG-102 report timeout"
+      },
+      {
+        "by": "alice",
+        "merged_at": "2026-03-09T17:00:00Z",
+        "ref": "infra#3",
+        "title": "perf: batch ingest writes"
+      },
+      {
+        "by": "alice",
+        "merged_at": "2026-03-10T14:00:00Z",
+        "ref": "api#40",
+        "title": "feat: ENG-101 csv export"
+      },
+      {
+        "by": "alice",
+        "merged_at": "2026-03-10T16:00:00Z",
+        "ref": "web#5",
+        "title": "chore: bump dependencies"
+      }
+    ],
+    "items": [
+      {
+        "by": "alice",
+        "completed_at": "2026-03-04T15:00:00Z",
+        "key": "ENG-103",
+        "title": "refactor: query builder"
+      },
+      {
+        "by": "bob",
+        "completed_at": "2026-03-09T18:00:00Z",
+        "key": "ENG-102",
+        "title": "Fix timeout on the report page"
+      },
+      {
+        "by": "alice",
+        "completed_at": "2026-03-10T15:00:00Z",
+        "key": "ENG-101",
+        "title": "feat: export reports to CSV"
+      },
+      {
+        "by": "carol",
+        "completed_at": "2026-03-10T15:00:00Z",
+        "key": "ENG-104",
+        "title": "Dashboard spacing tweaks"
+      }
+    ]
+  },
+  "skill": "weekly-win",
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1,
+  "week": "2026-W11"
+}
