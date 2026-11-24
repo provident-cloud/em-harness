@@ -367,3 +367,219 @@ def test_hook_python_order(tmp_path):
     venv.write_text("")
     venv.chmod(0o755)
     assert pick() == str(venv)
+
+
+# ------------------------------------------------------------------ bootstrap
+
+STUBS = {
+    # uv: installs the emh stub into UV_TOOL_BIN_DIR; FAIL_SEARCH makes the [search] extra fail.
+    "uv": r'''
+echo "uv $*" >> "$STATE/calls"
+case "$1 $2" in
+  "--version ") echo "uv 0.0.0" ;;
+  "tool install")
+    case "$*" in *"[search]"*) [ -n "${FAIL_SEARCH:-}" ] && exit 1 ;; esac
+    mkdir -p "$UV_TOOL_BIN_DIR"; cp "$STUBDIR/emh.stub" "$UV_TOOL_BIN_DIR/emh"; chmod +x "$UV_TOOL_BIN_DIR/emh" ;;
+  "tool dir") echo "$UV_TOOL_BIN_DIR" ;;
+  "tool list") [ -x "$UV_TOOL_BIN_DIR/emh" ] && echo "em-harness v0.1.0" && echo "- emh" ;;
+  "tool uninstall") rm -f "$UV_TOOL_BIN_DIR/emh" ;;
+esac
+exit 0''',
+    "emh.stub": r'''
+echo "emh $*" >> "$STATE/calls"
+[ "$1" = "--home" ] && shift 2
+case "$*" in
+  "--version") echo "emh 0.0.0" ;;
+  "paths") echo "home      $STUB_HOME" ;;
+  "config get search.url") echo "${STUB_SEARCH_URL:-http://localhost:11434}" ;;
+  "setup") mkdir -p "$STUB_HOME/config"; echo "[ok]   instance home $STUB_HOME" ;;
+  "setup --pull-model") echo "[ok]   pulled 'nomic-embed-text'" ;;
+  setup\ --check*) exit "${STUB_CHECK_RC:-0}" ;;
+esac
+exit 0''',
+    "claude": r'''
+echo "claude $*" >> "$STATE/calls"
+case "$*" in
+  "plugin list --json") cat "$STATE/plugins.json" 2>/dev/null || echo "[]" ;;
+  "plugin marketplace list --json") cat "$STATE/markets.json" 2>/dev/null || echo "[]" ;;
+  "plugin marketplace add"*) printf '[\n  {\n    "name": "em-harness"\n  }\n]\n' > "$STATE/markets.json" ;;
+  "plugin install"*) printf '[\n  {\n    "id": "em-harness@em-harness",\n    "enabled": true\n  }\n]\n' > "$STATE/plugins.json" ;;
+  "plugin uninstall"*) rm -f "$STATE/plugins.json" ;;
+  "plugin marketplace remove"*) rm -f "$STATE/markets.json" ;;
+esac
+exit 0''',
+    "curl": r'''
+echo "curl $*" >> "$STATE/calls"
+case "$*" in *"/api/tags"*) [ -f "$STATE/ollama_up" ] && exit 0; exit 7 ;; esac
+exit 1''',
+    "ollama": r'''
+echo "ollama $*" >> "$STATE/calls"
+[ "$1" = "serve" ] && touch "$STATE/ollama_up"
+exit 0''',
+    "open": r'''
+echo "open $*" >> "$STATE/calls"; touch "$STATE/ollama_up"; exit 0''',
+    "brew": r'''
+echo "brew $*" >> "$STATE/calls"
+case "$*" in
+  "list --formula ollama") exit 1 ;;
+  "services start ollama") touch "$STATE/ollama_up" ;;
+esac
+exit 0''',
+    "sleep": "exit 0",
+    "uname": 'echo "${STUB_UNAME:-Darwin}"',
+}
+
+
+@pytest.fixture
+def boot(tmp_path):
+    """Runs scripts/bootstrap.sh against stub executables in a throwaway HOME."""
+    stubs = tmp_path / "stubs"
+    stubs.mkdir()
+    state = tmp_path / "state"
+    state.mkdir()
+    for name, body in STUBS.items():
+        p = stubs / name
+        p.write_text("#!/bin/sh\n" + body.lstrip("\n") + "\n")
+        p.chmod(0o755)
+    bindir = tmp_path / "toolbin"
+    base = {
+        "HOME": str(tmp_path / "userhome"), "TMPDIR": str(tmp_path), "STATE": str(state),
+        "STUBDIR": str(stubs), "UV_TOOL_BIN_DIR": str(bindir), "UV_TOOL_DIR": str(tmp_path / "tools"),
+        "XDG_CONFIG_HOME": str(tmp_path / "xdg-config"), "XDG_DATA_HOME": str(tmp_path / "xdg-data"),
+        "STUB_HOME": str(tmp_path / "inst"), "PATH": f"{stubs}:{bindir}:/usr/bin:/bin",
+    }
+    (tmp_path / "userhome").mkdir()
+
+    def run(*args, without=(), **extra):
+        for name in without:
+            (stubs / name).unlink(missing_ok=True)
+        env_ = base | {k: str(v) for k, v in extra.items()}
+        r = subprocess.run(["bash", str(BOOTSTRAP), *args], env=env_, stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, timeout=60)
+        calls = (state / "calls").read_text().splitlines() if (state / "calls").exists() else []
+        (state / "calls").unlink(missing_ok=True)
+        return r.returncode, r.stdout + r.stderr, calls
+
+    run.state, run.home, run.bindir = state, tmp_path / "inst", bindir
+    return run
+
+
+def _bad_lines(out):
+    return [l for l in out.splitlines() if l.startswith(("[warn]", "[fail]"))]
+
+
+def test_bootstrap_core_is_idempotent(boot):
+    for _ in range(2):
+        rc, out, calls = boot("--yes", "--no-search", "--no-plugin", "--home", boot.home)
+        assert rc == 0, out
+        assert _bad_lines(out) == [], out
+        install = next(c for c in calls if c.startswith("uv tool install"))
+        assert install == f"uv tool install --force --editable --python 3.12 {REPO}"
+        assert f"emh --home {boot.home} setup" in calls
+        assert f"emh --home {boot.home} setup --check --only core" in calls
+        assert "Installed." in out and "Next:" in out
+        assert not any(c.startswith(("claude", "curl", "ollama", "brew")) for c in calls)
+
+
+def test_bootstrap_adds_bin_dir_to_path(boot):
+    rc, out, calls = boot("--yes", "--no-search", "--no-plugin", PATH=f"{boot.state.parent / 'stubs'}:/usr/bin:/bin")
+    assert rc == 0, out
+    assert "uv tool update-shell" in calls
+
+
+def test_bootstrap_falls_back_when_search_extra_fails(boot):
+    (boot.state / "ollama_up").touch()
+    rc, out, calls = boot("--yes", "--no-plugin", FAIL_SEARCH=1)
+    assert rc == 0, out
+    installs = [c for c in calls if c.startswith("uv tool install")]
+    assert installs[0].endswith(f"{REPO}[search]") and installs[1].endswith(str(REPO))
+    assert "search uses the file store" in out
+    assert "Installed, with warnings" in out
+
+
+def test_bootstrap_starts_ollama_and_pulls_the_model(boot):
+    rc, out, calls = boot("--yes", "--no-plugin")
+    assert rc == 0, out
+    assert any(c.startswith(("open -a Ollama", "ollama serve", "brew services start")) for c in calls)
+    assert "emh setup --pull-model" in calls and "emh setup --check --only search" in calls
+    assert "semantic search works" in out
+
+
+def test_bootstrap_running_ollama_is_reused(boot):
+    (boot.state / "ollama_up").touch()
+    rc, out, calls = boot("--yes", "--no-plugin")
+    assert rc == 0 and _bad_lines(out) == [], out
+    assert not any(c.startswith(("open", "ollama", "brew")) for c in calls)
+
+
+def test_bootstrap_remote_embedding_server_is_only_checked(boot):
+    rc, out, calls = boot("--yes", "--no-plugin", STUB_SEARCH_URL="http://embed.example.com:11434")
+    assert rc == 0, out
+    assert "emh setup --check --only search" in calls
+    assert not any(c.startswith(("curl", "ollama", "open", "brew")) for c in calls)
+    assert "emh setup --pull-model" not in calls
+
+
+def test_bootstrap_search_failure_is_a_warning(boot):
+    rc, out, calls = boot("--yes", "--no-plugin", without=("ollama", "open", "brew"))
+    assert rc == 0, out
+    assert any("Ollama" in l for l in _bad_lines(out))
+
+
+def test_bootstrap_installs_the_plugin_once(boot):
+    rc, out, calls = boot("--yes", "--no-search")
+    assert rc == 0 and _bad_lines(out) == [], out
+    assert f"claude plugin marketplace add {REPO} --scope user" in calls
+    assert "claude plugin install em-harness@em-harness --scope user" in calls
+    rc, out, calls = boot("--yes", "--no-search")
+    assert rc == 0 and "already installed" in out
+    assert not any(c.startswith(("claude plugin install", "claude plugin marketplace add")) for c in calls)
+
+
+def test_bootstrap_without_claude_prints_the_manual_steps(boot):
+    rc, out, _ = boot("--yes", "--no-search", without=("claude",))
+    assert rc == 0, out
+    assert f"/plugin marketplace add {REPO}" in out and "/plugin install em-harness@em-harness" in out
+
+
+def test_bootstrap_update(boot):
+    boot("--yes", "--no-search")
+    rc, out, calls = boot("--update", "--yes", "--no-search")
+    assert rc == 0, out
+    assert f"uv tool install --force --reinstall --editable --python 3.12 {REPO}" in calls
+    assert "claude plugin marketplace update em-harness" in calls
+    assert "claude plugin update em-harness@em-harness --scope user" in calls
+    assert "Next:" not in out
+
+
+def test_uninstall_keeps_the_home(boot):
+    boot("--yes", "--no-search")
+    pointer = Path(boot.state.parent / "xdg-config" / "em-harness" / "home")
+    pointer.parent.mkdir(parents=True)
+    pointer.write_text(f"{boot.home}\n")
+    rc, out, calls = boot("--uninstall", "--yes")
+    assert rc == 0, out
+    assert "claude plugin uninstall em-harness@em-harness --scope user" in calls
+    assert "claude plugin marketplace remove em-harness" in calls
+    assert "uv tool uninstall em-harness" in calls
+    assert not pointer.exists() and boot.home.is_dir()
+    assert "kept your instance home" in out
+
+
+def test_purge_home_needs_a_typed_path(boot):
+    boot("--yes", "--no-search", "--no-plugin")
+    rc, out, calls = boot("--uninstall", "--purge-home", "--yes")
+    assert rc == 1 and "needs a terminal" in out
+    assert not any(c.startswith("uv tool uninstall") for c in calls)
+    assert boot.home.is_dir()
+
+
+@pytest.mark.parametrize("args,extra,rc,needle", [
+    (("--bogus",), {}, 2, "unknown option"),
+    (("--purge-home",), {}, 2, "only goes with --uninstall"),
+    (("--yes",), {"STUB_UNAME": "MINGW64_NT"}, 1, "use WSL"),
+])
+def test_bootstrap_guards(boot, args, extra, rc, needle):
+    code, out, calls = boot(*args, **extra)
+    assert code == rc and needle in out
+    assert calls == []

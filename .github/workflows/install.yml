@@ -1,0 +1,71 @@
+name: install
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * *"   # nightly: the search job pulls a real model
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck scripts/bootstrap.sh tools/hooks/*
+
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      XDG_CONFIG_HOME: ${{ runner.temp }}/xdg-config
+      EMH_TEST_HOME: ${{ runner.temp }}/h
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv tool dir --bin >> "$GITHUB_PATH"
+      - name: first install
+        run: scripts/bootstrap.sh --yes --no-search --no-plugin --home "$EMH_TEST_HOME" | tee first.log
+      - name: emh works
+        run: |
+          emh --version
+          emh setup --check --only core
+          test "$(cat "$XDG_CONFIG_HOME/em-harness/home")" = "$(cd "$EMH_TEST_HOME" && pwd -P)"
+      - name: re-run changes nothing
+        run: |
+          find "$EMH_TEST_HOME/config" -type f -exec shasum {} + | sort > before.txt
+          scripts/bootstrap.sh --yes --no-search --no-plugin --home "$EMH_TEST_HOME" | tee second.log
+          find "$EMH_TEST_HOME/config" -type f -exec shasum {} + | sort > after.txt
+          diff before.txt after.txt
+          if grep -E '^\[(warn|fail)\]' second.log; then echo "re-run was not clean"; exit 1; fi
+      - name: uninstall keeps the home
+        run: |
+          scripts/bootstrap.sh --uninstall --yes --no-plugin
+          if command -v emh; then echo "emh still installed"; exit 1; fi
+          test -d "$EMH_TEST_HOME/config"
+          test ! -e "$XDG_CONFIG_HOME/em-harness/home"
+
+  search:
+    # Not required: pulls a real model. Nightly and on demand only.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      EMH_HOME: ${{ runner.temp }}/h
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv tool dir --bin >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.ollama/models
+          key: ollama-models-nomic-embed-text
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - run: scripts/bootstrap.sh --yes --no-plugin
+      - name: index and query a fixture note
+        run: |
+          emh note add "Decided to shard the job queue to cut tail latency"
+          emh search index
+          emh search query "queue sharding decision" --json | tee hits.json
+          grep -q "shard" hits.json
