@@ -317,6 +317,110 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   ingested_at  TIMESTAMPTZ
 );
 
+-- ---------------------------------------------------------------- beliefs
+--
+-- What the manager (or a skill, with the manager's approval) believes about the
+-- team, as typed rows instead of free-form JSON. Unlike the tables above these
+-- are not collected: they are written through `emh belief` and are the system of
+-- record, so `emh backup` must include them.
+--
+-- Every belief table shares these columns:
+--   id           short id with a type prefix, e.g. risk-3
+--   status       open while it holds; a terminal status once resolved or expired
+--   source       where it came from: manual, note:<id>, radar, a URL ...
+--   created_at   when it was recorded
+--   review_by    the date by which it should be looked at again (stays open)
+--   expires_at   the instant it stops being true by itself; the expiry sweep closes it
+--   resolved_at  when it left the open status
+--   resolution   free text: how it ended
+
+CREATE TABLE IF NOT EXISTS risks (
+  id          VARCHAR PRIMARY KEY,
+  status      VARCHAR,       -- open | mitigated | accepted | closed | expired
+  source      VARCHAR,
+  created_at  TIMESTAMPTZ,
+  review_by   DATE,
+  expires_at  TIMESTAMPTZ,
+  resolved_at TIMESTAMPTZ,
+  resolution  VARCHAR,
+  title       VARCHAR,
+  detail      VARCHAR,
+  severity    VARCHAR,       -- low | medium | high | critical
+  likelihood  VARCHAR,       -- low | medium | high
+  subject     VARCHAR,       -- a work item key, project, person or system
+  owner_id    VARCHAR
+);
+
+-- Promises made to someone outside the team (a stakeholder, another team).
+CREATE TABLE IF NOT EXISTS commitments (
+  id          VARCHAR PRIMARY KEY,
+  status      VARCHAR,       -- open | kept | missed | dropped | expired
+  source      VARCHAR,
+  created_at  TIMESTAMPTZ,
+  review_by   DATE,
+  expires_at  TIMESTAMPTZ,
+  resolved_at TIMESTAMPTZ,
+  resolution  VARCHAR,
+  title       VARCHAR,
+  stakeholder VARCHAR,
+  owner_id    VARCHAR,
+  due_date    DATE,
+  subject     VARCHAR
+);
+
+-- Forecasts with a stated probability, resolved later for calibration.
+CREATE TABLE IF NOT EXISTS predictions (
+  id          VARCHAR PRIMARY KEY,
+  status      VARCHAR,       -- open | resolved | expired
+  source      VARCHAR,
+  created_at  TIMESTAMPTZ,
+  review_by   DATE,
+  expires_at  TIMESTAMPTZ,
+  resolved_at TIMESTAMPTZ,
+  resolution  VARCHAR,
+  statement   VARCHAR,
+  probability DOUBLE,        -- 0.0-1.0, the stated chance the statement comes true
+  subject     VARCHAR,
+  resolve_by  DATE,
+  outcome     BOOLEAN        -- NULL until resolved
+);
+
+-- What "normal" looks like for a metric. Written by hand or by the anomaly scorer;
+-- a new open baseline for a key supersedes the previous one.
+CREATE TABLE IF NOT EXISTS baselines (
+  id          VARCHAR PRIMARY KEY,
+  status      VARCHAR,       -- open | superseded | expired
+  source      VARCHAR,
+  created_at  TIMESTAMPTZ,
+  review_by   DATE,
+  expires_at  TIMESTAMPTZ,
+  resolved_at TIMESTAMPTZ,
+  resolution  VARCHAR,
+  key         VARCHAR,
+  method      VARCHAR,       -- mean_std | median_mad | manual
+  center      DOUBLE,
+  spread      DOUBLE,
+  n           INTEGER,
+  unit        VARCHAR,
+  window_days INTEGER
+);
+
+-- Facts about the team or a member that change slowly: focus, time off, load.
+-- A new open row for the same (member_id, aspect) supersedes the previous one.
+CREATE TABLE IF NOT EXISTS team_state (
+  id          VARCHAR PRIMARY KEY,
+  status      VARCHAR,       -- open | superseded | closed | expired
+  source      VARCHAR,
+  created_at  TIMESTAMPTZ,
+  review_by   DATE,
+  expires_at  TIMESTAMPTZ,
+  resolved_at TIMESTAMPTZ,
+  resolution  VARCHAR,
+  member_id   VARCHAR,       -- NULL for the whole team
+  aspect      VARCHAR,
+  value       VARCHAR
+);
+
 -- ---------------------------------------------------------------- views
 
 -- Latest overall run per source.

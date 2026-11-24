@@ -78,5 +78,12 @@ class Identity:
                 return bucket[key]  # None when ambiguous; a conflict is not a fallthrough
         return None
 
+    def lookup(self, raw: str | None) -> str | None:
+        """For input a person typed on purpose (a CLI flag): a roster id as written,
+        else any handle, alias or display name. Never used for ingested handles."""
+        if raw and raw.strip() in self._people:
+            return raw.strip()
+        return self.resolve(raw)
+
     def person(self, member_id: str) -> Person | None:
         return self._people.get(member_id)

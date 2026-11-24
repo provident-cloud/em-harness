@@ -15,7 +15,7 @@ from typing import Any, Iterable
 
 import duckdb
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 ALL_UNITS = "*"
 LOCK_BACKOFF_S = (0.25, 0.5, 1.0, 2.0, 4.0, 8.0)
 

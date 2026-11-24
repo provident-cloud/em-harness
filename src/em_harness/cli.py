@@ -2,18 +2,15 @@
 from __future__ import annotations
 
 import argparse
-import json
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
 from importlib import resources
 from pathlib import Path
-
-import yaml
 
 from . import config as configmod
 from . import home as homemod
 from . import leakcheck
+from .cliutil import emit as _emit, load_config as _load_config, parse_since, table as _table
 
 
 def _repo_root() -> Path:
@@ -53,16 +50,6 @@ def cmd_init(args: argparse.Namespace) -> int:
     return 0
 
 
-def _load_config(args: argparse.Namespace) -> configmod.Config | None:
-    h = homemod.resolve(args.home)
-    try:
-        return configmod.load(h.config)
-    except configmod.ConfigError as e:
-        for err in e.errors:
-            print(f"ERROR: {err}", file=sys.stderr)
-        return None
-
-
 def cmd_config_validate(args: argparse.Namespace) -> int:
     h = homemod.resolve(args.home)
     errors, warnings = configmod.validate(h.config)
@@ -75,23 +62,6 @@ def cmd_config_validate(args: argparse.Namespace) -> int:
         return 1
     print(f"config: ok ({h.config}; {len(warnings)} warning(s))")
     return 0
-
-
-def _emit(value, as_json: bool) -> None:
-    if as_json:
-        print(json.dumps(value, indent=2, default=str))
-    elif isinstance(value, (dict, list)):
-        print(yaml.safe_dump(value, sort_keys=False).rstrip())
-    elif value is None:
-        print("null")
-    else:
-        print(value)
-
-
-def _table(rows: list[tuple]) -> None:
-    widths = [max(len(str(r[i])) for r in rows) for i in range(len(rows[0]))]
-    for r in rows:
-        print("  ".join(str(c).ljust(w) for c, w in zip(r, widths)).rstrip())
 
 
 def cmd_config_get(args: argparse.Namespace) -> int:
@@ -145,15 +115,6 @@ def cmd_db(args: argparse.Namespace) -> int:
         conn.close()
     print(f"store ready at {h.db_path} (schema {version})")
     return 0
-
-
-def parse_since(text: str) -> datetime:
-    """`7d`, `12h`, `30m`, an ISO date or an ISO datetime -> aware UTC datetime."""
-    units = {"d": "days", "h": "hours", "m": "minutes"}
-    if len(text) > 1 and text[-1] in units and text[:-1].isdigit():
-        return datetime.now(timezone.utc) - timedelta(**{units[text[-1]]: int(text[:-1])})
-    value = datetime.fromisoformat(text.replace("Z", "+00:00"))
-    return (value if value.tzinfo else value.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
 
 
 def _collector_context(args: argparse.Namespace):
@@ -342,6 +303,8 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--history", action="store_true", help="check every blob, message, author and ref (pre-push)")
     lc.add_argument("--summary", type=int, metavar="N", help="print the N most frequent hits instead of every line")
     lc.set_defaults(fn=cmd_leak_check)
+    from .commands import register_all
+    register_all(sub)
     args = p.parse_args(argv)
     return args.fn(args)
 
