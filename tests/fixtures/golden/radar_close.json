@@ -1,0 +1,308 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "calibration_30d": {
+    "bins": [
+      {
+        "mean_probability": 0.8,
+        "n": 1,
+        "observed_rate": 1.0,
+        "range": [
+          0.8,
+          1.0
+        ]
+      }
+    ],
+    "brier": 0.04,
+    "hit_rate": 1.0,
+    "mean_probability": 0.8,
+    "overconfidence": -0.2,
+    "resolved": 1
+  },
+  "carry": [
+    {
+      "dominant": "strategic",
+      "forces": {
+        "decay": 3,
+        "leverage": 1,
+        "risk": 3,
+        "strategic": 3,
+        "surprise": 0
+      },
+      "kind": "promise",
+      "owner": "carol",
+      "ref": "cmt-1",
+      "score": 10.0,
+      "tier": "act_now",
+      "tier_label": "Act now",
+      "title": "API v2 beta for Initech",
+      "why": "promised to Initech by 2026-03-06"
+    },
+    {
+      "dominant": "risk",
+      "forces": {
+        "decay": 3,
+        "leverage": 2,
+        "risk": 3,
+        "strategic": 2,
+        "surprise": 0
+      },
+      "kind": "delegation",
+      "ref": "d-01e6",
+      "score": 10.0,
+      "tier": "act_now",
+      "tier_label": "Act now",
+      "title": "bob: Write the ingest runbook",
+      "why": "overdue (-5d), activity none"
+    },
+    {
+      "assignee": null,
+      "dominant": "strategic",
+      "forces": {
+        "decay": 2,
+        "leverage": 0,
+        "risk": 2,
+        "strategic": 3,
+        "surprise": 0
+      },
+      "kind": "commitment",
+      "must_start_by": "2026-03-13",
+      "ref": "ENG-106",
+      "score": 7.0,
+      "tier": "strategic",
+      "tier_label": "Strategic",
+      "title": "Rate limiting for the Initech API",
+      "why": "unassigned, start_soon"
+    },
+    {
+      "assignee": null,
+      "dominant": "strategic",
+      "forces": {
+        "decay": 3,
+        "leverage": 0,
+        "risk": 1,
+        "strategic": 3,
+        "surprise": 0
+      },
+      "kind": "watch",
+      "ref": "ENG-106",
+      "related": [],
+      "score": 7.0,
+      "state": "Todo",
+      "tier": "strategic",
+      "tier_label": "Strategic",
+      "title": "Rate limiting for the Initech API",
+      "url": "https://tracker.example.com/ENG-106",
+      "why": "watch list (auto): revenue"
+    },
+    {
+      "dominant": "strategic",
+      "forces": {
+        "decay": 2,
+        "leverage": 0,
+        "risk": 2,
+        "strategic": 3,
+        "surprise": 0
+      },
+      "kind": "project",
+      "lead": "carol",
+      "ref": "Public API v2",
+      "score": 7.0,
+      "tier": "strategic",
+      "tier_label": "Strategic",
+      "title": "Public API v2",
+      "url": "https://tracker.example.com/p2",
+      "why": "red: 5d past target at 40%"
+    },
+    {
+      "dominant": "risk",
+      "forces": {
+        "decay": 2,
+        "leverage": 0,
+        "risk": 3,
+        "strategic": 0,
+        "surprise": 1
+      },
+      "kind": "slo",
+      "ref": "API availability",
+      "score": 6.0,
+      "tier": "strategic",
+      "tier_label": "Strategic",
+      "title": "API availability",
+      "why": "error budget overspent (-5.0% left)"
+    },
+    {
+      "author": "alice",
+      "dominant": "leverage",
+      "forces": {
+        "decay": 2,
+        "leverage": 3,
+        "risk": 0,
+        "strategic": 1,
+        "surprise": 0
+      },
+      "kind": "review",
+      "ref": "api#41",
+      "score": 6.0,
+      "tier": "strategic",
+      "tier_label": "Strategic",
+      "title": "ENG-105 cache warmup",
+      "url": "https://git.example.com/acme/api/pull/41",
+      "why": "your review requested 51h ago"
+    }
+  ],
+  "delegations": {
+    "close_candidates": [],
+    "overdue": [
+      {
+        "action": "Write the ingest runbook",
+        "activity": {
+          "evidence": [],
+          "level": "none"
+        },
+        "assignee_id": "bob",
+        "days_left": -5,
+        "due_date": "2026-03-06",
+        "follow_up": "overdue",
+        "id": "d-01e6",
+        "issue_key": "ENG-107",
+        "priority": "normal"
+      }
+    ]
+  },
+  "first_scan": {
+    "id": "scan-20260311T143000Z",
+    "items": 13,
+    "ran_at": "2026-03-11T14:30:00Z"
+  },
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "mode": "close",
+  "moved": {
+    "entered_top": [],
+    "gone": [],
+    "left_top": [],
+    "new": [
+      {
+        "kind": "watch",
+        "ref": "ENG-107",
+        "score": 9.0,
+        "tier": "strategic",
+        "title": "Investigate flaky ingest job"
+      }
+    ],
+    "tier_changed": []
+  },
+  "notes_today": [],
+  "predictions_open": [],
+  "predictions_to_resolve": [
+    {
+      "created_at": "2026-03-01T15:00:00Z",
+      "expires_at": null,
+      "id": "pred-1",
+      "needs_review": false,
+      "overdue": true,
+      "probability": 0.6,
+      "resolve_by": "2026-03-10",
+      "review_by": null,
+      "source": "manual",
+      "statement": "Query engine migration lands by its target",
+      "status": "open",
+      "subject": null
+    }
+  ],
+  "skill": "radar",
+  "staleness": {
+    "collectors": [
+      {
+        "age_minutes": 60,
+        "failed_units": [
+          "metric:api_5xx"
+        ],
+        "source": "datadog",
+        "stale": false,
+        "status": "partial"
+      },
+      {
+        "age_minutes": 60,
+        "source": "github",
+        "stale": false,
+        "status": "ok"
+      },
+      {
+        "age_minutes": 60,
+        "source": "linear",
+        "stale": false,
+        "status": "ok"
+      },
+      {
+        "age_minutes": 60,
+        "source": "pagerduty",
+        "stale": false,
+        "status": "ok"
+      },
+      {
+        "age_minutes": 60,
+        "source": "slack",
+        "stale": false,
+        "status": "ok"
+      }
+    ],
+    "gardener": {
+      "days_since": 0,
+      "dry_run": false,
+      "last_triage_run": "2026-03-11T14:40:00Z",
+      "ran_today": true
+    },
+    "last_radar_run": {
+      "mode": "scan",
+      "ran_at": "2026-03-11T14:30:00Z"
+    },
+    "needs_refresh": [],
+    "partial": [
+      "datadog"
+    ]
+  },
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1,
+  "watch_list": {
+    "active": 2,
+    "checked": 2,
+    "dry_run": true,
+    "kept_manual_closed": [],
+    "removed": []
+  }
+}

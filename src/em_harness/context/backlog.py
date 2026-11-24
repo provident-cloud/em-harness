@@ -1,4 +1,4 @@
-"""`emh context backlog --mode triage|health|plan [--capacity N]` and score storage.
+"""`emh context backlog --mode triage|health|plan|review [--capacity N]` and score storage.
 
 triage  the triage queue with routing proposals, the needs-info lifecycle,
         stale-backlog close candidates, routed lanes, unconsumed notes per item
@@ -6,6 +6,11 @@ triage  the triage queue with routing proposals, the needs-info lifecycle,
         values; `emh backlog score` turns its factors into a stored score.
 health  flow health, queue metrics, lanes and the backlog-size trend.
 plan    scored candidates selected within capacity (scoring/backlog.plan).
+review  the priority review queue: items waiting for a person to confirm,
+        adjust or reject their computed score, with the factor breakdown.
+
+Every mode also carries `bookkeeping`: the watch list with each item's
+current state, `last_triage_run` and the newest run of every mode.
 
 Nothing here closes, labels or moves an item. Close candidates carry
 `requires: [comments_read_live, human_approval]`.
@@ -17,6 +22,7 @@ from typing import Any
 
 import duckdb
 
+from .. import bookkeeping as bk
 from .. import dates, snapshots
 from ..config.schema import Harness
 from ..scoring import backlog as bl
@@ -167,11 +173,55 @@ def _plan(ctx: Ctx, capacity: float | None) -> dict[str, Any]:
             "unscored": unscored}
 
 
+def _review(ctx: Ctx) -> dict[str, Any]:
+    """Items waiting for a person's call on their score. With a `needs_priority`
+    label role configured, the items carrying it; otherwise every open item whose
+    score was computed by a skill (source other than manual) with no override."""
+    label = ctx.label("needs_priority")
+    scores = _scores(ctx)
+    queue = []
+    for i in common.open_items(ctx):
+        s = scores.get(i["key"])
+        if label:
+            if label not in (i["labels"] or []):
+                continue
+        elif s is None or s["source"] == "manual" or s["override"] is not None \
+                or i["state_type"] not in ("backlog", "unstarted", "triage"):
+            continue
+        who = bl.stakeholder_match(i["title"], ctx.h.stakeholders)
+        queue.append({**common.item_row(i, "labels", "url"), "age_days": (ctx.as_of - i["created_at"]).days,
+                      "score": s and s["score"], "computed": s and s["computed"], "override": s and s["override"],
+                      "breakdown": s and {k: s[k] for k in ("impact", "urgency", "alignment", "effort", "decay")},
+                      "classification": s and s["classification"],
+                      "agent_ready": bool(s and s["agent_ready"]) or (ctx.label("agent_ready") in (i["labels"] or [])),
+                      "stakeholder": who and {"name": who["name"], "tier": who["tier"]}})
+    queue.sort(key=lambda q: (-(q["score"] or -1), q["key"]))
+    return {"basis": f"label {label}" if label else "skill-scored, no override", "label": label,
+            "count": len(queue), "queue": queue,
+            "actions": {"confirm": "keep the score; remove the review label; move to the backlog",
+                        "adjust": "emh backlog score KEY ... --override N, then as confirm",
+                        "reject": "back to needs-info with the reason as a comment"}}
+
+
+def _bookkeeping(ctx: Ctx) -> dict[str, Any]:
+    runs = bk.last_runs(ctx.conn, as_of=ctx.as_of)
+    last = runs["triage"]
+    return {"watch_list": [{k: w[k] for k in ("key", "title", "reason", "radar_force", "score_hint", "added_by",
+                                              "state", "closed", "prune")} for w in bk.watch_list(ctx.conn)],
+            "last_triage_run": last and {"id": last["id"], "finished_at": last["finished_at"],
+                                         "local_date": dates.local_date(last["finished_at"], ctx.tz),
+                                         "dry_run": last["dry_run"], "status": last["status"]},
+            "ran_today": bool(last and dates.local_date(last["finished_at"], ctx.tz) == ctx.today),
+            "last_runs": {m: r and {"id": r["id"], "finished_at": r["finished_at"], "status": r["status"]}
+                          for m, r in runs.items()}}
+
+
 def build(ctx: Ctx, mode: str = "triage", capacity: float | None = None) -> dict[str, Any]:
-    if mode not in ("triage", "health", "plan"):
-        raise ValueError("backlog mode is triage, health or plan")
-    builders = {"triage": lambda: _triage(ctx), "health": lambda: _health(ctx), "plan": lambda: _plan(ctx, capacity)}
-    sections = {mode: ctx.section(mode, ["work_items"], builders[mode])}
+    if mode not in ("triage", "health", "plan", "review"):
+        raise ValueError("backlog mode is triage, health, plan or review")
+    builders = {"triage": lambda: _triage(ctx), "health": lambda: _health(ctx), "plan": lambda: _plan(ctx, capacity),
+                "review": lambda: _review(ctx)}
+    sections = {mode: ctx.section(mode, ["work_items"], builders[mode]), "bookkeeping": _bookkeeping(ctx)}
     extra: dict[str, Any] = {"mode": mode}
     if mode == "triage":
         extra["consume"] = {"consumer": CONSUMER, "period": ctx.today.isoformat()}

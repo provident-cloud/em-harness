@@ -1,0 +1,232 @@
+{
+  "as_of": "2026-03-11T15:00:00Z",
+  "baselines": [
+    {
+      "anomalous": true,
+      "baseline": {
+        "center": 201.875,
+        "method": "mean_std",
+        "n": 8,
+        "spread": 7.0394
+      },
+      "deviation": 16.78,
+      "drift": false,
+      "explanation": "api_p95_ms 320 ms vs baseline 201.875 ms \u00b1 7.0394 (mean_std, n=8): +16.8 deviations, past the 1.5 threshold",
+      "key": "api_p95_ms",
+      "status": "high",
+      "value": 320.0
+    },
+    {
+      "anomalous": true,
+      "baseline": {
+        "center": 0.125,
+        "method": "mean_std",
+        "n": 8,
+        "spread": 0.3536
+      },
+      "deviation": 5.3,
+      "drift": false,
+      "explanation": "pages_7d 2 pages vs baseline 0.125 pages \u00b1 0.3536 (mean_std, n=8): +5.3 deviations, past the 1.5 threshold",
+      "key": "pages_7d",
+      "status": "high",
+      "value": 2
+    }
+  ],
+  "beliefs": {
+    "expiring_or_due_for_review": [
+      {
+        "expires_at": null,
+        "id": "risk-1",
+        "review_by": "2026-03-10",
+        "summary": "Single person knows the ingest deploy",
+        "type": "risk"
+      }
+    ],
+    "past_expiry": [
+      {
+        "expires_at": "2026-03-05T15:00:00Z",
+        "id": "risk-2",
+        "review_by": null,
+        "summary": "An expired worry",
+        "type": "risk"
+      }
+    ]
+  },
+  "calibration": {
+    "all_time": {
+      "bins": [
+        {
+          "mean_probability": 0.8,
+          "n": 1,
+          "observed_rate": 1.0,
+          "range": [
+            0.8,
+            1.0
+          ]
+        }
+      ],
+      "brier": 0.04,
+      "hit_rate": 1.0,
+      "mean_probability": 0.8,
+      "overconfidence": -0.2,
+      "resolved": 1
+    },
+    "week": {
+      "bins": [],
+      "brier": null,
+      "hit_rate": null,
+      "mean_probability": null,
+      "overconfidence": null,
+      "resolved": 0
+    }
+  },
+  "delegation_flags": {},
+  "freshness": [
+    {
+      "age_minutes": 60,
+      "failed_units": [
+        "metric:api_5xx"
+      ],
+      "source": "datadog",
+      "stale": false,
+      "status": "partial"
+    },
+    {
+      "age_minutes": 60,
+      "source": "github",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "linear",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "pagerduty",
+      "stale": false,
+      "status": "ok"
+    },
+    {
+      "age_minutes": 60,
+      "source": "slack",
+      "stale": false,
+      "status": "ok"
+    }
+  ],
+  "mode": "review",
+  "priority_accuracy": {
+    "cleared": [],
+    "escalated_from_lower_tiers": [],
+    "still_open": [
+      {
+        "dominant": "strategic",
+        "forces": {
+          "decay": 3,
+          "leverage": 1,
+          "risk": 3,
+          "strategic": 3,
+          "surprise": 0
+        },
+        "kind": "promise",
+        "owner": "carol",
+        "ref": "cmt-1",
+        "score": 10.0,
+        "tier": "act_now",
+        "tier_label": "Act now",
+        "title": "API v2 beta for Initech",
+        "why": "promised to Initech by 2026-03-06"
+      },
+      {
+        "dominant": "risk",
+        "forces": {
+          "decay": 3,
+          "leverage": 2,
+          "risk": 3,
+          "strategic": 2,
+          "surprise": 0
+        },
+        "kind": "delegation",
+        "ref": "d-01e6",
+        "score": 10.0,
+        "tier": "act_now",
+        "tier_label": "Act now",
+        "title": "bob: Write the ingest runbook",
+        "why": "overdue (-5d), activity none"
+      }
+    ],
+    "top_tier_items": 2
+  },
+  "runs": {
+    "by_mode": {
+      "check": 0,
+      "close": 0,
+      "review": 0,
+      "scan": 1
+    },
+    "days_with_scan": 1,
+    "scans": 1
+  },
+  "skill": "radar",
+  "staleness": {
+    "collectors": [
+      {
+        "age_minutes": 60,
+        "failed_units": [
+          "metric:api_5xx"
+        ],
+        "source": "datadog",
+        "stale": false,
+        "status": "partial"
+      },
+      {
+        "age_minutes": 60,
+        "source": "github",
+        "stale": false,
+        "status": "ok"
+      },
+      {
+        "age_minutes": 60,
+        "source": "linear",
+        "stale": false,
+        "status": "ok"
+      },
+      {
+        "age_minutes": 60,
+        "source": "pagerduty",
+        "stale": false,
+        "status": "ok"
+      },
+      {
+        "age_minutes": 60,
+        "source": "slack",
+        "stale": false,
+        "status": "ok"
+      }
+    ],
+    "gardener": {
+      "days_since": 0,
+      "dry_run": false,
+      "last_triage_run": "2026-03-11T14:40:00Z",
+      "ran_today": true
+    },
+    "last_radar_run": {
+      "mode": "scan",
+      "ran_at": "2026-03-11T14:30:00Z"
+    },
+    "needs_refresh": [],
+    "partial": [
+      "datadog"
+    ]
+  },
+  "today": "2026-03-11",
+  "unavailable": [],
+  "version": 1,
+  "week": "2026-W11",
+  "window": {
+    "from": "2026-03-04T15:00:00Z",
+    "to": "2026-03-11T15:00:00Z"
+  }
+}
