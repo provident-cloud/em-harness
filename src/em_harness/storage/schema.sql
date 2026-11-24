@@ -458,6 +458,31 @@ CREATE TABLE IF NOT EXISTS note_consumption (
   consumed_at TIMESTAMPTZ
 );
 
+-- ---------------------------------------------------------------- delegations
+--
+-- Actions the manager handed to someone, with a due date. System of record
+-- (written by `emh delegate`), like the belief tables.
+
+CREATE TABLE IF NOT EXISTS delegations (
+  id                 VARCHAR PRIMARY KEY,  -- d-<4 hex>
+  assignee_id        VARCHAR,
+  assignee_raw       VARCHAR,
+  action             VARCHAR,
+  issue_key          VARCHAR,
+  priority           VARCHAR,              -- high | normal | low
+  created_at         TIMESTAMPTZ,
+  due_date           DATE,
+  status             VARCHAR,              -- open | closed
+  closed_at          TIMESTAMPTZ,
+  closed_by          VARCHAR,              -- manual | auto
+  outcome            VARCHAR,              -- delivered | returned | dropped | superseded
+  close_note         VARCHAR,
+  response_hours     DOUBLE,               -- delivered only; never 0 for "not delivered"
+  on_time            BOOLEAN,              -- delivered only
+  days_late          DOUBLE,               -- delivered only; 0 when on time
+  source             VARCHAR               -- manual, note:<id>, a meeting ...
+);
+
 -- ---------------------------------------------------------------- views
 
 -- Latest overall run per source.
