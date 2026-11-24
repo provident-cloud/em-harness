@@ -445,6 +445,21 @@ class Publish:
     targets: list[PublishTarget] = field(default_factory=list)
 
 
+@dataclass(kw_only=True)
+class Notes:
+    """The captured-notes log (`emh note`)."""
+    max_age_days: int = 30          # consumers ignore notes older than this
+
+
+@dataclass(kw_only=True)
+class Delegations:
+    """Delegated actions (`emh delegate`)."""
+    default_due_business_days: int = 2   # due date when none is given
+    due_soon_days: int = 1               # due within this many days (0 = today only) is due-soon
+    flag_on_time_below: float = 0.5      # responsiveness: flag a person below this on-time share
+    flag_response_hours_above: float = 48.0
+
+
 # --------------------------------------------------------------------------- files
 
 
@@ -462,6 +477,8 @@ class Harness:
     scoring: Scoring = field(default_factory=Scoring)
     cadence: Cadence = field(default_factory=Cadence)
     publish: Publish = field(default_factory=Publish)
+    notes: Notes = field(default_factory=Notes)
+    delegations: Delegations = field(default_factory=Delegations)
 
     def validate(self, path: str, errors: Errors) -> None:
         if self.schema_version != SCHEMA_VERSION:

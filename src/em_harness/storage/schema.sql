@@ -421,6 +421,43 @@ CREATE TABLE IF NOT EXISTS team_state (
   value       VARCHAR
 );
 
+-- ---------------------------------------------------------------- notes
+--
+-- Captured notes. The JSONL files under <home>/data/notes/ are the system of
+-- record (append-only); these tables are a disposable index rebuilt from them by
+-- every `emh note` command and context build.
+
+CREATE TABLE IF NOT EXISTS notes (
+  id                 VARCHAR PRIMARY KEY,
+  ts                 TIMESTAMPTZ,
+  local_date         DATE,         -- capture date in cadence.timezone; names the file
+  flag               VARCHAR,      -- decision | signal | kudos | risk | cost | context
+  text               VARCHAR,
+  issues             VARCHAR[],
+  person_ids         VARCHAR[],    -- roster ids that resolved
+  people_raw         VARCHAR[],    -- as typed
+  source             VARCHAR,      -- who reported it, when not the manager
+  confidence         VARCHAR,      -- self-reported: a first-person account, routed not dropped
+  tags               VARCHAR[],
+  cost_metric        VARCHAR,      -- cost notes only (see notes/intake.py COST_METRICS)
+  cost_value         DOUBLE,
+  cost_unit          VARCHAR,
+  cost_baseline_date DATE,
+  cost_source        VARCHAR,
+  cost_customer      VARCHAR,
+  cost_reconstructed BOOLEAN,      -- baseline more than 7 days before capture
+  file               VARCHAR,
+  line               INTEGER
+);
+
+-- One row per (note, consumer, period): which skill has already used a note.
+CREATE TABLE IF NOT EXISTS note_consumption (
+  note_id     VARCHAR,
+  consumer    VARCHAR,
+  period      VARCHAR,           -- e.g. a date or an ISO week the consumer worked on
+  consumed_at TIMESTAMPTZ
+);
+
 -- ---------------------------------------------------------------- views
 
 -- Latest overall run per source.
