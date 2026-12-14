@@ -69,7 +69,7 @@ emh collect [<source>...] [--since 7d] [--dry-run] [--force]   # exit 2 = partia
 emh doctor [--for <skill>] [--json]
 emh capabilities [--json] # which store tables the configured sources populate
 emh leak-check [--staged]
-emh note add|list|consume        # the intake log
+emh note add|list|consume|delete # the intake log
 emh belief add|list|resolve|expire|calibration
 emh delegate add|list|close|due|stats
 emh 1on1 note add|list|latest
