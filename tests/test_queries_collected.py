@@ -78,7 +78,8 @@ def test_pages_and_oncall(store):
 
 
 def test_observability(store):
-    assert [r["name"] for r in run(store, "monitors_muted", as_of=NOW)] == ["API p95 latency high"]
+    # "Queue depth" is muted with no end date, so it stays muted
+    assert [r["name"] for r in run(store, "monitors_muted", as_of=NOW)] == ["API p95 latency high", "Queue depth"]
     assert [r["value"] for r in run(store, "metric_series", key="api_5xx", since=at(1))] == [4.0, 0.0]
 
 
