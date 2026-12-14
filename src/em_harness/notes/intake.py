@@ -3,7 +3,8 @@
 The manager (or a meeting capture the manager approved) appends notes through
 `emh note add`. Each note is one JSON line in `<home>/data/notes/YYYY-MM-DD.jsonl`,
 named by the capture date in the team's time zone. Those files are the system of
-record and are only ever appended to.
+record and are only appended to, with one exception: `delete()` removes a note's
+lines (and its consumption records) outright, for a note captured by mistake.
 
 Consumption is recorded the same way, in `<home>/data/notes/consumed.jsonl`: one
 line per (note, consumer, period), so a skill can ask for the notes it has not used
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -169,6 +171,51 @@ def consume(home: Home, ids: Iterable[str], *, by: str, period: str, now: dateti
         done.add((i, by, period))
         out.append(i)
     return out
+
+
+def _rewrite_without(path: Path, drop: Callable[[dict[str, Any]], bool]) -> int:
+    """Rewrite a JSONL file without the object lines `drop` matches, atomically.
+    Lines that are not JSON objects are kept as they are. Returns the lines dropped."""
+    kept, dropped = [], 0
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        try:
+            obj = json.loads(raw) if raw.strip() else None
+        except json.JSONDecodeError:
+            obj = None
+        if isinstance(obj, dict) and drop(obj):
+            dropped += 1
+        else:
+            kept.append(raw)
+    if dropped:
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text("".join(line + "\n" for line in kept), encoding="utf-8")
+        os.replace(tmp, path)
+    return dropped
+
+
+def delete(home: Home, ids: Iterable[str]) -> list[dict[str, Any]]:
+    """Remove these notes from the log, with their consumption records. Every id
+    must exist, or nothing is removed. Returns the records removed, one per id."""
+    ids = list(dict.fromkeys(ids))
+    if not ids:
+        raise NoteError("delete needs at least one note id")
+    root = notes_dir(home)
+    paths = sorted(root.glob("????-??-??.jsonl")) if root.exists() else []
+    found: dict[str, dict[str, Any]] = {}
+    for path in paths:
+        for _, obj in _read_jsonl(path, []):
+            if obj.get("id") in ids:
+                found.setdefault(obj["id"], obj)
+    missing = [i for i in ids if i not in found]
+    if missing:
+        raise NoteError(f"no note {', '.join(missing)}")
+    wanted = set(ids)
+    for path in paths:
+        _rewrite_without(path, lambda o: o.get("id") in wanted)
+    consumed = root / CONSUMED_FILE
+    if consumed.exists():
+        _rewrite_without(consumed, lambda o: o.get("note_id") in wanted)
+    return [found[i] for i in ids]
 
 
 def _read_jsonl(path: Path, bad: list[str]) -> Iterable[tuple[int, dict[str, Any]]]:

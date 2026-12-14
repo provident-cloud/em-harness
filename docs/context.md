@@ -65,9 +65,10 @@ emh note add [--flag decision|signal|kudos|risk|cost|context] TEXT [--issue KEY]
              [--cost-metric M --cost-value N --cost-source S [--cost-baseline-date D] [--cost-customer C]]
 emh note list [--since 7d] [--flag F]... [--unconsumed-by CONSUMER [--period P]] [--issue KEY] [--person ID] [--json]
 emh note consume --by CONSUMER [--period P] ID...
+emh note delete ID... [--json]
 ```
 
-Notes are appended to `<home>/data/notes/YYYY-MM-DD.jsonl` (the capture date in `cadence.timezone`) and never edited. Consumption is appended to `consumed.jsonl` beside them. Cost metrics: `hours_per_week`, `usd_per_year`, `p95_ms`, `error_budget_pct`, `customers_affected`, `dropoff_pct` (percentages 0-100). `reconstructed` is computed: the baseline is more than 7 days older than the capture.
+Notes are appended to `<home>/data/notes/YYYY-MM-DD.jsonl` (the capture date in `cadence.timezone`) and never edited; `emh note delete` is the one exception, removing a note captured by mistake along with its consumption records (run `emh search index` afterwards to drop it from search). Consumption is appended to `consumed.jsonl` beside them. Cost metrics: `hours_per_week`, `usd_per_year`, `p95_ms`, `error_budget_pct`, `customers_affected`, `dropoff_pct` (percentages 0-100). `reconstructed` is computed: the baseline is more than 7 days older than the capture.
 
 ## Beliefs
 
