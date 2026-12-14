@@ -48,6 +48,8 @@ def test_monitors(ran):
     assert (hot["status"], hot["priority"], hot["tags"]) == ("alert", 2, ["team:platform", "service:api"])
     assert hot["muted_until"] == datetime(2026, 3, 10, 16, tzinfo=timezone.utc)
     assert mons["Worker heartbeat"]["status"] == "no_data" and mons["Ingest lag"]["muted_until"] is None
+    # "muted forever" comes as the largest 64-bit integer: kept as muted, far in the future
+    assert mons["Queue depth"]["muted_until"] == datetime(9999, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
     assert fake.calls("/monitor/search")[0].q("query") == "team:platform"
 
 
