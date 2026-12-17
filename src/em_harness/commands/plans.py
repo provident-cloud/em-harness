@@ -24,17 +24,17 @@ def make_writer(args: argparse.Namespace, cfg, *, dry_run: bool = False):
 
 
 def make_chat_writer(args: argparse.Namespace, cfg, *, dry_run: bool = False):
-    """The chat writer for `chat_canvas` items. Tests replace this."""
+    """The chat writer for `chat_canvas` and `chat_message` items. Tests replace this."""
     from .. import secrets
     from ..collectors.http import HttpClient
-    from ..publish import CHAT_API, CanvasWriter
+    from ..publish import CHAT_API, ChatWriter
     from ..trackers import TrackerWriteError
 
     chat = cfg.harness.sources.chat
     if chat is None or not chat.credential:
-        raise TrackerWriteError("chat_canvas needs sources.chat with a credential")
+        raise TrackerWriteError("chat items need sources.chat with a credential")
     token = secrets.resolve(chat.credential, label="sources.chat.credential")
-    return CanvasWriter(HttpClient(CHAT_API, headers={"Authorization": f"Bearer {token}"}), cfg=cfg,
+    return ChatWriter(HttpClient(CHAT_API, headers={"Authorization": f"Bearer {token}"}), cfg=cfg,
                         dry_run=dry_run)
 
 

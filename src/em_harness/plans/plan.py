@@ -76,6 +76,7 @@ ACTIONS: dict[str, tuple[frozenset[str], frozenset[str]]] = {
     "initiative_update": (frozenset({"body"}), frozenset({"health"})),
     # chat, not tracker: routed to the chat writer by `emh apply` (see publish.py)
     "chat_canvas": (frozenset({"title", "body"}), frozenset()),
+    "chat_message": (frozenset({"text"}), frozenset({"thread_ts"})),
 }
 PRECONDITIONS = ("state_category_in", "labels_include", "labels_exclude")
 _STEM_RE = re.compile(r"[^a-z0-9_-]+")
