@@ -42,7 +42,7 @@ emh publish FILE [--to file|slack-canvas] [--week W] [--format blog|other] [--ti
   file` writes the week's report under the instance's reports (the first file publish
   target; relative paths resolve there) and saves the snapshot with `published_*` keys.
   `--to slack-canvas` transforms the text for a canvas and writes a plan with one
-  `chat_canvas` item, marked untrusted so it must be approved by id; `emh apply` sends it
+  `chat_canvas` item (`--no-channel`, or no chat target, attaches it to no channel), marked untrusted so it must be approved by id; `emh apply` sends it
   through the chat writer. A channel whose scope is in `publish.never_publish_scopes` is
   refused at both steps.
 

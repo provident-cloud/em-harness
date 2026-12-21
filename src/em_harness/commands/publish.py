@@ -91,14 +91,15 @@ def cmd_publish(args: argparse.Namespace) -> int:
             result["snapshot"] = week
     else:
         try:
-            channel = pub.chat_target(cfg, args.channel)
+            channel = pub.canvas_channel(cfg, pub.NO_CHANNEL if args.no_channel else args.channel)
         except ValueError as e:
             err(str(e))
             return 1
+        target = channel.key if channel else pub.NO_CHANNEL
         body = pub.canvas_markdown(text)
         copy = out_dir / f"{week}-canvas.md"
         copy.write_text(body, encoding="utf-8")
-        item = {"action": "chat_canvas", "target": channel.key, "params": {"title": title, "body": body},
+        item = {"action": "chat_canvas", "target": target, "params": {"title": title, "body": body},
                 "rationale": f"weekly report for {week}",
                 "provenance": {"derived_from_untrusted_text": True},
                 "evidence": {"source_file": str(Path(args.file).resolve()), "canvas_copy": str(copy),
@@ -106,7 +107,7 @@ def cmd_publish(args: argparse.Namespace) -> int:
         plan = planmod.new_plan("publish", [item], now=as_of, summary=f"canvas: {title}",
                                 context={"week": week})
         path = planmod.write(h, plan)
-        result.update(path=str(copy), plan=plan["id"], plan_path=str(path), channel=channel.key)
+        result.update(path=str(copy), plan=plan["id"], plan_path=str(path), channel=channel.key if channel else None)
         _save_snapshot(args, cfg, week, {"published": False, "published_via": f"plan:{plan['id']}",
                                          "published_file": str(copy), "published_title": title,
                                          "published_words": result["words"]})
@@ -119,7 +120,8 @@ def cmd_publish(args: argparse.Namespace) -> int:
         if not args.draft:
             print(f"snapshot saved for {week}")
     else:
-        print(f"canvas ready for review: plan {result['plan']} -> channel {result['channel']}")
+        print(f"canvas ready for review: plan {result['plan']} -> "
+              + (f"channel {result['channel']}" if result["channel"] else "no channel"))
         print(f"  copy {result['path']} ({result['words']} words); snapshot saved for {week}")
         print(f"  next: emh plan show {result['plan']}, then emh plan approve {result['plan']} --items i1, "
               f"then emh apply {result['plan']}")
@@ -134,7 +136,11 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--format", choices=["blog", "other"], default="blog",
                    help="blog checks the section skeleton, theme cap and word budget")
     p.add_argument("--title", help="default: '<team> — Week of MM/DD'")
-    p.add_argument("--channel", help="slack-canvas: chat channel key (default: the first chat publish target)")
+    where = p.add_mutually_exclusive_group()
+    where.add_argument("--channel", help="slack-canvas: chat channel key (default: the first chat publish target, "
+                                         "else no channel)")
+    where.add_argument("--no-channel", action="store_true",
+                       help="slack-canvas: create the canvas without attaching it to a channel")
     p.add_argument("--draft", action="store_true", help="with --to file: save as the week's draft; no snapshot")
     p.add_argument("--check", action="store_true", help="only run the checks; write nothing")
     p.add_argument("--force", action="store_true", help="publish despite check errors")

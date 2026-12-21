@@ -135,6 +135,28 @@ def test_canvas_refuses_a_forbidden_scope(example_home, example_raw, report, cap
     assert "never_publish_scopes" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("flags, drop_targets", [(["--no-channel"], False), ([], True)])
+def test_canvas_without_a_channel(example_home, example_raw, report, monkeypatch, capsys, flags, drop_targets):
+    from conftest import write_harness
+    if drop_targets:
+        example_raw["publish"]["targets"] = [t for t in example_raw["publish"]["targets"] if t["kind"] != "chat"]
+        write_harness(example_home, example_raw)
+    assert run(example_home, str(report), "--to", "slack-canvas", "--json", *flags) == 0
+    res = json.loads(capsys.readouterr().out)
+    assert res["channel"] is None
+    (item,) = json.loads(open(res["plan_path"]).read())["items"]
+    assert item["target"] == pub.NO_CHANNEL
+
+    fake = FakeTransport()
+    fake.add("POST", "/canvases.create", {"ok": True, "canvas_id": "F123"})
+    _fake_chat(example_home, monkeypatch, fake)
+    home = ["--home", str(example_home)]
+    assert cli.main([*home, "plan", "approve", res["plan"], "--items", "i1", "--as-of", AS_OF]) == 0
+    assert cli.main([*home, "apply", res["plan"], "--as-of", AS_OF]) == 0
+    (sent,) = fake.calls("/canvases.create")
+    assert "channel_id" not in sent.json and sent.json["title"]
+
+
 def _chat_plan(example_home, tmp_path, items):
     path = tmp_path / "items.json"
     path.write_text(json.dumps(items))
