@@ -39,9 +39,19 @@ def api_base(site: str) -> str:
     return f"https://api.{site.strip().rstrip('/')}"
 
 
+# Stored for a time past anything a date can hold: Datadog marks a monitor muted with
+# no end ("muted forever") with the largest 64-bit integer. Readers compare
+# `muted_until > now`, so the far future keeps it muted.
+INDEFINITE = datetime(9999, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
+
+
 def epoch(value: Any) -> datetime | None:
     """Datadog epoch seconds -> aware UTC; 0 and None mean "not set"."""
-    return datetime.fromtimestamp(value, timezone.utc) if value else None
+    if not value:
+        return None
+    if value >= INDEFINITE.timestamp():
+        return INDEFINITE
+    return datetime.fromtimestamp(value, timezone.utc)
 
 
 def budget_remaining_pct(sli: float | None, target: float | None) -> float | None:

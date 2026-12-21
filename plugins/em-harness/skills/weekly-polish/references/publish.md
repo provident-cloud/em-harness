@@ -9,7 +9,7 @@ posting.
 | `--to` | what happens | where |
 | --- | --- | --- |
 | `file` | the text is written as the week's published report | the first `publish.targets` entry of kind `file` (relative paths under the instance's reports folder), else the default reports folder |
-| `slack-canvas` | the text is transformed for a canvas and put in a plan item `chat_canvas` | channel `--channel KEY`, else the first `publish.targets` entry of kind `chat` |
+| `slack-canvas` | the text is transformed for a canvas and put in a plan item `chat_canvas` | channel `--channel KEY`, else the first `publish.targets` entry of kind `chat`, else no channel; `--no-channel` forces none |
 
 A channel whose scope is listed in `publish.never_publish_scopes` is refused at publish
 time and again at apply time.

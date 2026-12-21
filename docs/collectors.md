@@ -102,7 +102,7 @@ One unit per repository. Pull requests the issues API lists are skipped. `team_k
       target_date: customfield_10500   # without it, an epic's due date is used
 ```
 
-Units: `issues` (JQL, token pagination; epics are projects, not items, and an epic's children link to it), `sprints` (active, future, and those closed in the last 12 weeks on the project's scrum boards; `number` is the sprint id), `epics` (projects with child issue counts and target-date moves detected between runs). A done item whose resolution or status reads like "won't do", "duplicate" or "canceled" is canceled.
+Units: `issues` (JQL, token pagination; epics are projects, not items, and an epic's children link to it), `sprints` (active, future, and those closed in the last 12 weeks on the project's boards: scrum and team-managed boards are read, kanban boards and team-managed boards with sprints turned off have none; `number` is the sprint id), `epics` (projects with child issue counts and target-date moves detected between runs). A done item whose resolution or status reads like "won't do", "duplicate" or "canceled" is canceled.
 
 ## Paging: `pagerduty`
 

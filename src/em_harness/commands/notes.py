@@ -1,4 +1,4 @@
-"""`emh note add|list|consume`: the captured-notes log."""
+"""`emh note add|list|consume|delete`: the captured-notes log."""
 from __future__ import annotations
 
 import argparse
@@ -113,6 +113,27 @@ def cmd_consume(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_delete(args: argparse.Namespace) -> int:
+    cfg = load_config(args)
+    if cfg is None:
+        return 1
+    h = homemod.resolve(args.home)
+    try:
+        removed = intake.delete(h, args.ids)
+    except intake.NoteError as e:
+        err(str(e))
+        return 1
+    with open_store(args) as conn:
+        _sync(args, conn, cfg)
+    if args.json:
+        emit(removed, True)
+        return 0
+    for r in removed:
+        print(f"deleted [{r.get('flag')}] {r['id']}: {str(r.get('text', ''))[:60]}")
+    print("run `emh search index` to drop them from the search index, if you use it")
+    return 0
+
+
 def register(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser("note", help="captured notes: decisions, signals, kudos, risks, costs, context")
     nsub = p.add_subparsers(dest="note_cmd", required=True)
@@ -153,3 +174,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     co.add_argument("--period", help="what the consumer worked on, e.g. a date or ISO week (default today)")
     co.add_argument("--as-of", help=argparse.SUPPRESS)
     co.set_defaults(fn=cmd_consume)
+
+    de = nsub.add_parser("delete", help="remove notes captured by mistake, with their consumption records")
+    de.add_argument("ids", nargs="+")
+    de.add_argument("--json", action="store_true")
+    de.set_defaults(fn=cmd_delete)

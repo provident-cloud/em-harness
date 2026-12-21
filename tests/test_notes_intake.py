@@ -140,3 +140,40 @@ def test_cli_note_round_trip(example_home, capsys):
     assert cli.main(base + ["list", "--all", "--unconsumed-by", "team-weekly", "--as-of",
                             "2026-03-05T00:00:00Z"]) == 0
     assert "no notes" in capsys.readouterr().out
+
+
+def test_delete_removes_every_line_and_its_consumption(h, conn):
+    keep = intake.add(h, flag="signal", text="keep me", now=T0)
+    gone = intake.add(h, flag="context", text="captured by mistake", now=T0 + timedelta(minutes=1))
+    path = h.data / "notes" / "2026-03-04.jsonl"
+    with path.open("a") as f:  # an identical re-capture and a bad line both survive a rewrite
+        f.write(json.dumps(gone) + "\n" + "not json\n")
+    intake.consume(h, [keep["id"], gone["id"]], by="radar", period="2026-03-04", now=T0)
+    removed = intake.delete(h, [gone["id"]])
+    assert [r["id"] for r in removed] == [gone["id"]]
+    assert "captured by mistake" not in path.read_text() and "not json" in path.read_text()
+    consumed = (h.data / "notes" / intake.CONSUMED_FILE).read_text()
+    assert gone["id"] not in consumed and keep["id"] in consumed
+    report = intake.sync(conn, h)
+    assert [r["id"] for r in intake.query(conn)] == [keep["id"]] and report.consumed == 1
+
+
+def test_delete_unknown_id_removes_nothing(h):
+    rec = intake.add(h, flag="signal", text="stays", now=T0)
+    with pytest.raises(intake.NoteError, match="no note n-nope"):
+        intake.delete(h, [rec["id"], "n-nope"])
+    assert rec["id"] in (h.data / "notes" / "2026-03-04.jsonl").read_text()
+    with pytest.raises(intake.NoteError, match="at least one"):
+        intake.delete(h, [])
+
+
+def test_cli_note_delete(example_home, capsys):
+    base = ["--home", str(example_home), "note"]
+    assert cli.main(base + ["add", "oops", "--as-of", "2026-03-04T15:00:00Z", "--json"]) == 0
+    nid = json.loads(capsys.readouterr().out)["id"]
+    assert cli.main(base + ["delete", "n-nope"]) == 1
+    assert "no note n-nope" in capsys.readouterr().err
+    assert cli.main(base + ["delete", nid]) == 0
+    assert f"deleted [context] {nid}: oops" in capsys.readouterr().out
+    assert cli.main(base + ["list", "--all", "--json", "--as-of", "2026-03-05T00:00:00Z"]) == 0
+    assert json.loads(capsys.readouterr().out) == []

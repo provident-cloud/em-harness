@@ -1,5 +1,5 @@
 """Publishing the weekly report: deterministic checks, the chat-canvas transform,
-and the writer `emh apply` uses for an approved canvas.
+and the writer `emh apply` uses for approved chat items (canvas or message).
 
 `emh publish` never posts. `--to file` writes the report into the instance home;
 `--to slack-canvas` writes a plan with one `chat_canvas` item that a person reads,
@@ -22,7 +22,9 @@ from . import dates
 from .collectors.http import HttpClient
 from .trackers.protocol import TrackerWriteError, WriteResult, require_text
 
-CHAT_ACTIONS = frozenset({"chat_canvas"})
+CHAT_ACTIONS = frozenset({"chat_canvas", "chat_message"})
+NO_CHANNEL = "no-channel"   # chat_canvas target for a canvas attached to no channel
+CHAT_TEXT_MAX = 40000   # chat.postMessage truncates longer text
 CHAT_API = "https://slack.com/api"
 WORDS_MIN, WORDS_MAX, WORDS_HARD = 1500, 3000, 3200
 DATA_NEEDED = "[DATA NEEDED]"
@@ -146,7 +148,7 @@ def chat_target(cfg, key: str | None) -> Any:
     if key is None:
         t = next((t for t in cfg.harness.publish.targets if t.kind == "chat" and t.channel_key), None)
         if t is None:
-            raise ValueError("pass --channel, or add a publish target of kind chat")
+            raise ValueError("no channel given, and no publish target of kind chat")
         key = t.channel_key
     channel = chat.channel(key)
     if channel is None:
@@ -156,11 +158,24 @@ def chat_target(cfg, key: str | None) -> Any:
     return channel
 
 
+def canvas_channel(cfg, key: str | None) -> Any:
+    """Like `chat_target`, but a canvas may have no channel: None when `key` is NO_CHANNEL,
+    or when no key is given and there is no chat publish target."""
+    if cfg.harness.sources.chat is None:
+        raise ValueError("no sources.chat is configured")
+    if key == NO_CHANNEL:
+        return None
+    if key is None and not any(t.kind == "chat" and t.channel_key for t in cfg.harness.publish.targets):
+        return None
+    return chat_target(cfg, key)
+
+
 # ------------------------------------------------------------------ apply side
 
 
-class CanvasWriter:
-    """Creates a chat canvas for an approved `chat_canvas` plan item. Never retried."""
+class ChatWriter:
+    """Sends approved chat plan items: `chat_canvas` creates a canvas, `chat_message`
+    posts a message (optionally into a thread). Never retried."""
     kind = "slack"
 
     def __init__(self, client: HttpClient, *, cfg, dry_run: bool = False):
@@ -173,21 +188,38 @@ class CanvasWriter:
         if action not in CHAT_ACTIONS:
             raise TrackerWriteError(f"the chat writer does not handle {action!r}")
         try:
-            channel = chat_target(self.cfg, target)
+            resolve = canvas_channel if action == "chat_canvas" else chat_target
+            channel = resolve(self.cfg, target)
         except ValueError as e:
             raise TrackerWriteError(str(e)) from None
-        payload = {"title": require_text(params.get("title"), "canvas title"),
-                   "document_content": {"type": "markdown", "markdown": require_text(params.get("body"), "canvas body")},
-                   "channel_id": channel.id}
+        if action == "chat_canvas":
+            path, result_key = "/canvases.create", "canvas_id"
+            payload: dict[str, Any] = {
+                "title": require_text(params.get("title"), "canvas title"),
+                "document_content": {"type": "markdown", "markdown": require_text(params.get("body"), "canvas body")}}
+            if channel is not None:
+                payload["channel_id"] = channel.id
+        else:
+            text = require_text(params.get("text"), "message text")
+            if len(text) > CHAT_TEXT_MAX:
+                raise TrackerWriteError(f"message text is {len(text)} characters; the limit is {CHAT_TEXT_MAX}")
+            path, result_key = "/chat.postMessage", "ts"
+            payload = {"channel": channel.id, "text": text, "mrkdwn": True,
+                       "unfurl_links": False, "unfurl_media": False}
+            if params.get("thread_ts"):
+                payload["thread_ts"] = str(params["thread_ts"])
         start = len(self.requests)
-        self.requests.append({"method": "POST", "url": self.client.url("/canvases.create"), "json": payload})
+        self.requests.append({"method": "POST", "url": self.client.url(path), "json": payload})
         detail: dict[str, Any] = {"channel": target}
         if not self.dry_run:
-            body = self.client.request("POST", "/canvases.create", json=payload, retry=False).json() or {}
+            body = self.client.request("POST", path, json=payload, retry=False).json() or {}
             if not body.get("ok"):
-                raise TrackerWriteError(f"canvases.create: {body.get('error') or 'unknown error'}")
-            detail["canvas_id"] = body.get("canvas_id")
+                raise TrackerWriteError(f"{path.lstrip('/')}: {body.get('error') or 'unknown error'}")
+            detail[result_key] = body.get(result_key)
         return WriteResult(changed=True, detail=detail, requests=self.requests[start:])
+
+
+CanvasWriter = ChatWriter   # the name before chat_message existed
 
 
 class RoutingWriter:

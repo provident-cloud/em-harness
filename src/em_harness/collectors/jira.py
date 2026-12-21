@@ -6,7 +6,7 @@ Three units, each feeding its own tables:
                updated inside the lookback window, found with JQL. Epics are not
                work items; they are projects. A child of an epic links to it
                through `project` / `project_id`.
-- `sprints` -> work_cycles: sprints of the project's scrum boards that are active,
+- `sprints` -> work_cycles: sprints of the project's scrum and team-managed boards that are active,
                upcoming, or ended inside the last 12 weeks. `number` is the sprint
                id, which is what work_items.cycle_number holds.
 - `epics`   -> projects and project_date_changes: the project's epics with child
@@ -27,7 +27,7 @@ from typing import Any
 from ..storage.db import parse_ts
 from . import tracker as tk
 from .base import Collector, Fetched
-from .http import HttpClient, paginate
+from .http import HttpClient, HttpError, paginate
 from .registry import register
 
 CYCLE_HISTORY_DAYS = 84
@@ -168,14 +168,26 @@ class JiraCollector(tk.SnapshotDateMoves, Collector):
         return paginate(page, what=what)
 
     def _sprints(self, since) -> Fetched:
-        boards = self._paged_values("/rest/agile/1.0/board",
-                                    {"projectKeyOrId": self.settings.project, "type": "scrum"}, "boards")
+        # Company-managed boards with sprints are type "scrum"; team-managed boards are
+        # type "simple" whether or not their sprints feature is on. Kanban boards never
+        # have sprints.
+        boards = [b for b in self._paged_values("/rest/agile/1.0/board",
+                                                {"projectKeyOrId": self.settings.project}, "boards")
+                  if b.get("type") != "kanban"]
         now = self.now()
         horizon = min(since or now, now - timedelta(days=CYCLE_HISTORY_DAYS))
         seen: dict[Any, dict] = {}
         for b in boards:
-            for s in self._paged_values(f"/rest/agile/1.0/board/{b['id']}/sprint",
-                                        {"state": "active,closed,future"}, f"sprints of board {b['id']}"):
+            try:
+                sprints = self._paged_values(f"/rest/agile/1.0/board/{b['id']}/sprint",
+                                             {"state": "active,closed,future"}, f"sprints of board {b['id']}")
+            except HttpError as e:
+                # A team-managed board with sprints turned off answers 400 "does not
+                # support sprints": it has none, which is not a failure. Anything else is.
+                if b.get("type") == "simple" and e.status == 400:
+                    continue
+                raise
+            for s in sprints:
                 ended = parse_ts(s.get("completeDate")) or parse_ts(s.get("endDate"))
                 if s.get("state") == "closed" and (ended is None or ended < horizon):
                     continue

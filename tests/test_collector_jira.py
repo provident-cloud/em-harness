@@ -2,7 +2,7 @@ import base64
 from datetime import date
 
 from collector_kit import NOW, collector, example_raw, make_ctx, q
-from http_fake import fixture
+from http_fake import Route, fixture
 from tracker_fixtures import JIRA_TRACKER, route_jira
 
 SECRETS = {"env:EXAMPLE_JIRA_TOKEN": "api-token", "env:EXAMPLE_JIRA_EMAIL": "dana@example.com"}
@@ -57,6 +57,39 @@ def test_sprints(tmp_path):
     assert [n for n, c in cycles.items() if c["is_current"]] == [7]
     assert fake.calls("/rest/agile/1.0/board")[0].q("projectKeyOrId") == "ENG"
 
+
+
+def _boards(fake, *boards):
+    """Route the board list ahead of route_jira's single scrum board (first match wins)."""
+    values = [{"id": i, "name": f"board {i}", "type": t} for i, t in boards]
+    fake.routes.insert(0, Route("GET", "/rest/agile/1.0/board",
+                                {"startAt": 0, "maxResults": 50, "isLast": True, "values": values}))
+
+
+def test_sprints_on_team_managed_boards(tmp_path):
+    ctx, fake = _ctx(tmp_path)
+    route_jira(fake)
+    _boards(fake, (1, "scrum"), (2, "simple"), (3, "simple"), (4, "kanban"))
+    fake.add("GET", "/rest/agile/1.0/board/2/sprint", {"startAt": 0, "isLast": True, "values": [
+        {"id": 20, "name": "Team Sprint 3", "state": "active",
+         "startDate": "2026-03-02T00:00:00.000Z", "endDate": "2026-03-16T00:00:00.000Z"}]})
+    fake.add("GET", "/rest/agile/1.0/board/3/sprint",
+             (400, {"errorMessages": ["The board does not support sprints"]}))
+    res = collector(ctx, "jira").run()
+    assert res.status == "ok", res.summary()
+    cycles = {r["number"]: r for r in q(ctx, "SELECT * FROM work_cycles")}
+    assert sorted(cycles) == [6, 7, 8, 20]  # board 3 has sprints turned off: none, and no failure
+    assert cycles[20]["is_current"] and cycles[20]["name"] == "Team Sprint 3"
+    assert fake.calls("/rest/agile/1.0/board")[0].q("type") is None
+    assert not fake.calls("/rest/agile/1.0/board/4/sprint")  # kanban boards are never asked
+
+
+def test_sprint_error_on_scrum_board_is_partial(tmp_path):
+    ctx, fake = _ctx(tmp_path)
+    route_jira(fake)
+    fake.routes.insert(0, Route("GET", "/rest/agile/1.0/board/1/sprint", (400, {"errorMessages": ["bad"]})))
+    res = collector(ctx, "jira").run()
+    assert res.status == "partial", res.summary()
 
 def test_epics_become_projects(tmp_path):
     ctx, fake = _ctx(tmp_path)

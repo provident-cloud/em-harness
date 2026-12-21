@@ -2,5 +2,5 @@
   {"id": 1003, "name": "Worker heartbeat", "status": "No Data", "type": "service check",
    "tags": ["team:platform"], "priority": 3},
   {"id": 1004, "name": "Queue depth", "status": "Warn", "type": "metric alert",
-   "tags": ["team:platform", "service:ingest"], "priority": 4}
+   "tags": ["team:platform", "service:ingest"], "priority": 4, "muted_until_ts": 9223372036854775807}
 ]}
