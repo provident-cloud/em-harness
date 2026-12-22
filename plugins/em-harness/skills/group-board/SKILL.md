@@ -10,7 +10,7 @@ A quick, read-only view of the groups and their projects. Everything on it is co
 ## Steps
 
 1. `emh doctor --for group-board`. Config or store failure: stop and say what to fix. A stale tracker: `emh collect tracker` once.
-2. `emh context group-board --format json`. For a quick table instead, `emh board --by group --accuracy` (or `--by owner`, `--by rag`, `--group <name>`).
+2. `emh context group-board --format json`. For a quick table instead, `emh board --by group --accuracy` (or `--by owner`, `--by rag`, `--group <name>`). When the context carries `principles`, apply each one to your judgment calls and name any item that breaks one, citing the principle's id.
 3. Present:
 
 ```

@@ -7,6 +7,7 @@ import sys
 from .. import bookkeeping as bk
 from .. import home as homemod
 from ..cliutil import dumps, emit, err, load_config, open_store, parse_as_of, table
+from ..config.schema import CONTEXT_SKILLS
 from ..context import backlog, capacity, one_on_one, radar, ritual, team_weekly, weekly_win
 from ..context.base import Ctx, plain
 from ..context.render import markdown
@@ -14,7 +15,7 @@ from ..notes import intake
 from ..scoring import backlog as blscore
 from ..scoring.backlog import ScoreError
 
-SKILLS = ("radar", "backlog", "capacity", "group-board", "one-on-one", "team-weekly", "weekly-win", "ritual")
+SKILLS = CONTEXT_SKILLS
 
 
 def build(ctx: Ctx, args: argparse.Namespace) -> dict:

@@ -70,6 +70,11 @@ def test_all_errors_reported_in_one_pass(tmp_path, example_raw):
     (lambda r: r["publish"]["targets"][0].update(channel_key="nope"), "publish.targets[0].channel_key: no chat channel with key 'nope'"),
     (lambda r: r["scoring"]["radar"]["tiers"].reverse(), "scoring.radar.tiers: tiers must be in descending min_score order"),
     (lambda r: r["team"]["members"][4].update(left_on="someday"), "team.members[4].left_on: expected date"),
+    (lambda r: r.update(principles=[{"id": "p", "title": "T", "rule": "R", "applies_to": ["nope"]}]),
+     "principles[0].applies_to[0]: unknown context 'nope'"),
+    (lambda r: r.update(principles=[{"id": "p", "title": "T", "rule": "R"}, {"id": "p", "title": "U", "rule": "S"}]),
+     "principles[1].id: duplicate id 'p'"),
+    (lambda r: r.update(principles=[{"id": "p", "title": "T"}]), "principles[0].rule: required"),
 ])
 def test_validation_rules(tmp_path, example_raw, mutate, expected):
     mutate(example_raw)
@@ -182,3 +187,8 @@ def test_github_issues_tracker_rules(tmp_path, example_raw):
     example_raw["sources"]["tracker"] = {"kind": "github_issues", "repos": ["acme/api"],
                                          "state_labels": {"wip": "in_progress"}}
     assert _errors(tmp_path, example_raw) == []
+
+
+def test_principle_skills_match_context_command():
+    from em_harness.commands import context
+    assert context.SKILLS == schema.CONTEXT_SKILLS

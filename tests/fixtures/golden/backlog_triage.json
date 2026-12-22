@@ -89,6 +89,14 @@
     "prefer hold over close while a thread is active"
   ],
   "mode": "triage",
+  "principles": [
+    {
+      "id": "one-project-per-outcome",
+      "rule": "Each outcome is one project with a short list of deliverables and a definition of done; close it when done. Fold overlapping projects into it instead of opening a parallel one.",
+      "title": "One project per outcome",
+      "why": "Parallel projects for the same work split attention and never finish."
+    }
+  ],
   "skill": "backlog",
   "today": "2026-03-11",
   "triage": {

@@ -63,11 +63,21 @@ def _block(key: str, value: Any, level: int) -> list[str]:
     return [head, _cell(value), ""]
 
 
+def _principles(rules: list[dict[str, Any]]) -> list[str]:
+    """Principles in full: a rule is read as written, never cut to a table cell."""
+    out = ["## principles"]
+    for r in rules:
+        out.append(f"- **{r['title']}** ({r['id']}): {' '.join(str(r['rule']).split())}")
+        if r.get("why"):
+            out.append(f"  - why: {' '.join(str(r['why']).split())}")
+    return [*out, ""]
+
+
 def markdown(doc: dict[str, Any]) -> str:
     d = plain(doc)
     lines = [f"# {d['skill']} context", f"as of {d['as_of']} (local date {d['today']})", ""]
     for k, v in d.items():
         if k in META:
             continue
-        lines += _block(k, v, 2)
+        lines += _principles(v) if k == "principles" else _block(k, v, 2)
     return "\n".join(lines).rstrip() + "\n"

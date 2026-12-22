@@ -16,7 +16,7 @@ One page that answers: are our commitments safe, how much room do we have, and w
 ## Steps
 
 1. `emh doctor --for capacity-review`. Config or store failure: stop. A stale tracker: `emh collect tracker` once; the projects feed is checked on its own, fresh items do not mean fresh projects.
-2. `emh context capacity --format json`. Any section with `available: false` is reported as unavailable with its reason and dropped; never fill it in.
+2. `emh context capacity --format json`. Any section with `available: false` is reported as unavailable with its reason and dropped; never fill it in. When the context carries `principles`, apply each one to your judgment calls and name any item that breaks one, citing the principle's id.
 3. Write the review in this order:
 
 ```

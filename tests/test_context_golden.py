@@ -171,3 +171,32 @@ def test_consumed_notes_and_expired_beliefs_drop_out(tmp_path):
     assert run(seeded.root, "belief", "expire", "risk-1")[0] == 0
     after2 = json.loads(run(seeded.root, "context", "radar", "--format", "json", "--as-of", t)[1])
     assert "risk-1" not in [r["id"] for r in after2["beliefs"]["risks"]]
+
+
+def test_principles_reach_only_the_contexts_they_apply_to(tmp_path):
+    with redirect_stdout(io.StringIO()):
+        h = seed.build(tmp_path)
+    path = h.root / "config" / "harness.yaml"
+    raw = yaml.safe_load(path.read_text())
+    raw["principles"] = [
+        {"id": "one-project", "title": "One project per outcome",
+         "rule": "Each outcome is one project with a short list of deliverables and a done state. " * 2,
+         "why": "Parallel projects for the same work never finish.", "applies_to": ["backlog", "capacity"]},
+        {"id": "everywhere", "title": "Applies everywhere", "rule": "Say what is missing."},
+    ]
+    path.write_text(yaml.safe_dump(raw, sort_keys=False))
+    at = ("--as-of", seed.AS_OF.isoformat())
+    _, out = run(h.root, "context", "backlog", "--format", "json", *at)
+    assert [p["id"] for p in json.loads(out)["principles"]] == ["one-project", "everywhere"]
+    _, out = run(h.root, "context", "radar", "--format", "json", *at)
+    assert json.loads(out)["principles"] == [{"id": "everywhere", "title": "Applies everywhere",
+                                              "rule": "Say what is missing."}]
+    _, md = run(h.root, "context", "capacity", "--format", "md", *at)
+    assert "- **One project per outcome** (one-project): " + ("Each outcome" ) in md
+    assert "a done state. Each outcome is one project" in md   # never cut to a table cell
+    assert "  - why: Parallel projects for the same work never finish." in md
+
+
+def test_no_principles_means_no_section(seeded):
+    _, out = run(seeded.root, "context", "radar", "--format", "json", "--as-of", seed.AS_OF.isoformat())
+    assert "principles" not in json.loads(out)

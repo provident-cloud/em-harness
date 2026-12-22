@@ -14,7 +14,7 @@ Triage new items, keep the needs-info lifecycle moving, score what is ready, and
 ## Preflight (every mode)
 
 1. `emh doctor --for backlog-gardener`. Config or store failure: stop and say what to fix. A tracker collection older than its limit: `emh collect tracker`, once.
-2. `emh context backlog --mode <mode> --format json` (plan adds `--capacity N`). If the `<mode>` section is unavailable, report the reason and stop; never work from memory.
+2. `emh context backlog --mode <mode> --format json` (plan adds `--capacity N`). If the `<mode>` section is unavailable, report the reason and stop; never work from memory. When the context carries `principles`, apply each one to your judgment calls and name any item that breaks one, citing the principle's id.
 3. `bookkeeping` in the context holds the watch list, `last_triage_run` and the newest run of each mode.
 
 ## Model tier (triage only)

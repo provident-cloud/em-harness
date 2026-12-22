@@ -33,7 +33,9 @@ emh context ritual --mode kickoff|sync|wrapup [--group NAME] --format json
 
 Notes appear in the context but are never consumed here. Every list of dependencies,
 slips and new asks is a candidate for the room to confirm, never a fact. A section the
-context marks unavailable is shown as unavailable with its reason.
+context marks unavailable is shown as unavailable with its reason. When the context
+carries `principles`, apply each one to your judgment calls and name any item that
+breaks one, citing the principle's id.
 
 ### Kickoff (whole team)
 
