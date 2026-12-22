@@ -584,6 +584,33 @@ class Delegations:
     flag_response_hours_above: float = 48.0
 
 
+# The context documents a principle can be scoped to (`emh context <skill>`).
+CONTEXT_SKILLS = ("radar", "backlog", "capacity", "group-board", "one-on-one", "team-weekly", "weekly-win", "ritual")
+
+
+@dataclass(kw_only=True)
+class Principle:
+    """A working rule of the team, carried into context documents so skills apply it.
+
+    `applies_to` names the contexts that carry it; empty means every context.
+    """
+    id: str
+    title: str
+    rule: str
+    why: str | None = None
+    applies_to: list[str] = field(default_factory=list)
+
+    def validate(self, path: str, errors: Errors) -> None:
+        _check_id(self.id, _join(path, "id"), errors)
+        for i, name in enumerate(self.applies_to):
+            if name not in CONTEXT_SKILLS:
+                errors.add(_join(_join(path, "applies_to"), i),
+                           f"unknown context '{name}' ({', '.join(CONTEXT_SKILLS)})")
+
+    def applies(self, skill: str) -> bool:
+        return not self.applies_to or skill in self.applies_to
+
+
 @dataclass(kw_only=True)
 class Search:
     """The optional semantic search index (`emh search`, needs the `search` extra
@@ -625,10 +652,12 @@ class Harness:
     notes: Notes = field(default_factory=Notes)
     delegations: Delegations = field(default_factory=Delegations)
     search: Search = field(default_factory=Search)
+    principles: list[Principle] = field(default_factory=list)
 
     def validate(self, path: str, errors: Errors) -> None:
         if self.schema_version != SCHEMA_VERSION:
             errors.add("schema_version", f"unsupported version {self.schema_version} (this engine reads {SCHEMA_VERSION})")
+        _unique(self.principles, "id", "principles", errors)
         seen = {self.manager.id: "manager.id"}
         for i, m in enumerate(self.team.members):
             here = f"team.members[{i}].id"

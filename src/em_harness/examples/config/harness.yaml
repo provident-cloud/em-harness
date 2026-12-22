@@ -232,3 +232,15 @@ search:
   model: nomic-embed-text
   url: http://localhost:11434
   store: auto
+
+# Team working rules. Each is carried into the contexts it applies to (all when
+# applies_to is empty), and skills check their judgment calls against it.
+principles:
+  - id: one-project-per-outcome
+    title: One project per outcome
+    rule: >-
+      Each outcome is one project with a short list of deliverables and a definition
+      of done; close it when done. Fold overlapping projects into it instead of
+      opening a parallel one.
+    why: Parallel projects for the same work split attention and never finish.
+    applies_to: [backlog, capacity, group-board, ritual]

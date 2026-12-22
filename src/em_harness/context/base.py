@@ -147,13 +147,21 @@ class Ctx:
         return sorted(out, key=lambda r: r["source"])
 
 
+def principles(ctx: Ctx, skill: str) -> list[dict[str, Any]]:
+    """The configured team principles that apply to `skill`, config order."""
+    return [{"id": p.id, "title": p.title, "rule": p.rule, **({"why": p.why} if p.why else {})}
+            for p in ctx.h.principles if p.applies(skill)]
+
+
 def envelope(ctx: Ctx, skill: str, sections: dict[str, Any], **extra: Any) -> dict[str, Any]:
+    rules = principles(ctx, skill)
     return {
         "skill": skill,
         "version": CONTEXT_VERSION,
         "as_of": ctx.as_of,
         "today": ctx.today,
         **extra,
+        **({"principles": rules} if rules else {}),
         "freshness": ctx.freshness(),
         "unavailable": ctx.unavailable,
         **sections,

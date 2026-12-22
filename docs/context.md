@@ -17,9 +17,12 @@ emh context <skill> [--mode M] [--week YYYY-Www] [--member ID|all] [--group NAME
 | `as_of`, `today` | the instant it was computed for (UTC) and the team's local date then |
 | `freshness` | per enabled collector: `status` (ok, partial, error, never), `age_minutes`, `stale`, `failed_units` |
 | `unavailable` | `[{section, reason}]` for every section that could not be built |
+| `principles` | when configured, the team's working rules that apply to this context: `[{id, title, rule, why}]` (see below) |
 | `consume` | when present, `{consumer, period}` to pass to `emh note consume` for the notes the skill used |
 
 A section that cannot be built is `{"available": false, "reason": "..."}`: its table has no configured source, the source was never collected, or its latest run failed. Say so; never fill it in. A section built from a partial run carries `partial: ["collector:unit", ...]`; those units' rows are missing, not empty. Dates are ISO strings; instants are UTC with a `Z`.
+
+Principles come from `principles:` in `harness.yaml`: a list of `{id, title, rule, why, applies_to}`. `applies_to` names the contexts that carry the rule (`radar`, `backlog`, `capacity`, `group-board`, `one-on-one`, `team-weekly`, `weekly-win`, `ritual`); leave it empty for all of them. The key is absent when no principle applies. Skills apply each rule to their judgment calls and name items that break one; the Markdown view prints rules in full.
 
 Notes, beliefs and delegations are included where the skill reads them. Notes are those within `notes.max_age_days` that the context's consumer has not consumed; expired or closed beliefs are left out.
 
